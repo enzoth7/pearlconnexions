@@ -10,6 +10,10 @@ Fuentes: Gmail de enzothome1 (hilos «quality assurance dashboard», «Web tools
 
 ---
 
+## Diciembre 2026
+
+- **03/12.** Antes de la reunión del viernes, Enzo pide publicar: se suben a main la web y el dashboard con todo lo hecho del 27 al 29/11 (commit `a0bc1c2`). Hasta el 03/12 no llegó el mail de Joel con las notas del 27/11.
+
 ## Noviembre 2026
 
 - **28/11 (noche).** Enzo pide lo que faltaba del dashboard de la reunión del 27/11: fotos antes/después, mail a admin y escalamiento en Mantenimiento; permiso para agregar support managers; house leads bajo Zulaikha en el organigrama. Hecho en código y en la base (migraciones `20261128180000` y `20261128190000`).

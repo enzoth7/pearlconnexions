@@ -1,6 +1,6 @@
 # Pearl Connexions · estado actual
 
-**Última actualización: 28/11/2026.** Este archivo es la fuente de verdad sobre qué se está haciendo y hacia dónde va el proyecto. Se actualiza después de cada reunión o mail relevante con Joel. Lo que no esté acá ni en [HISTORIAL.md](../4-historial/HISTORIAL.md) de los últimos dos meses se considera antecedente, no acuerdo vigente.
+**Última actualización: 03/12/2026.** Este archivo es la fuente de verdad sobre qué se está haciendo y hacia dónde va el proyecto. Se actualiza después de cada reunión o mail relevante con Joel. Lo que no esté acá ni en [HISTORIAL.md](../4-historial/HISTORIAL.md) de los últimos dos meses se considera antecedente, no acuerdo vigente.
 
 ## En una línea
 
@@ -15,10 +15,10 @@ Lo que se acordó el 27/11, repartido según quién lo hace (el resumen de la re
 **Enzo (desarrollo):**
 
 - ~~Web: fotos exteriores, direcciones, handbooks, Children's Home «coming soon», feedback a HR, Hematite como casa.~~ **Hecho el 27/11 en Figma y en código** (sin commit). Detalle de frames en [figma-changes-log.md](../../figma-changes-log.md) §7.
-- Web + dashboard: Careers y vacantes por casa leídos del dashboard. **Hecho y aplicado en la base el 27/11.** Faltan publicar la web y que Joel suba los roles.
+- Web + dashboard: Careers y vacantes por casa leídos del dashboard. **Hecho y aplicado en la base el 27/11, publicado el 03/12.** Falta que Joel suba los roles.
 - ~~Vaciar el bucket público `house-guides`.~~ **Hecho el 28/11** con OK de Enzo: se borraron los cuatro handbooks y las URL directas dejaron de responder. Las copias siguen en `assets/3-documentos-pearl/casas/`.
-- **Publicar la web.** Al 28/11 la versión en vivo es la anterior: todavía muestra frentes y textos de dirección, y sus botones «Download resource» ya no descargan nada.
-- **Formularios de contacto y feedback:** se guardan en el dashboard (Messages). La migración `20261128120000_website_messages.sql` quedó aplicada el 28/11 y los permisos probados. **Falta publicar la web y el dashboard**, dar acceso a HR y operations desde Settings › Users, y el dominio de envío en Resend para avisar por mail.
+- ~~**Publicar la web.**~~ **Publicadas web y dashboard el 03/12** (commit `a0bc1c2`, push a main). El script `dashboard/scripts/provision-house-managers.mjs` quedó fuera del commit porque tiene la contraseña inicial escrita.
+- **Formularios de contacto y feedback:** se guardan en el dashboard (Messages). La migración `20261128120000_website_messages.sql` quedó aplicada el 28/11 y los permisos probados. Publicado el 03/12. Falta dar acceso a HR y operations desde Settings › Users, y el dominio de envío en Resend para avisar por mail.
 - ~~Mantenimiento: fotos antes/después, mail a admin y escalamiento.~~ **Hecho el 28/11** (sin commit, migración `20261128190000_maintenance_photos_escalation.sql` aplicada). Los mails a admin no salen hasta que haya dominio en Resend (`RESEND_API_KEY`, `PEARL_EMAIL_FROM`); destinatario `PEARL_MAINTENANCE_EMAIL` (por defecto admin@) y, para escalamientos, `PEARL_ESCALATION_EMAIL` (por defecto el mismo). Falta confirmar con Joel a quién se escala.
 - ~~Permisos: nombrar support managers en las acciones.~~ **Hecho el 28/11**: permiso «Add support managers» (Workbook actions), apagado por defecto y lo da el director (activado el 29/11 para Zulaikha, Renee, Mike, Ruben, Shabana y Simmone); sirve para colegas con acceso al Workbook. Los lead managers se siguen cambiando con «Reassign actions», limitado al propio equipo. Quien tiene «Add actions» sin «Reassign actions» ya puede crear acciones propias (29/11, migración `20261129090000_creator_owns_new_action.sql`).
 - Logins y permisos de los deputies: QA, workbook y mantenimiento.
