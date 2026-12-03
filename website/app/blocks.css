@@ -26,6 +26,11 @@
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
+/* "Coming soon." line under a hero title (Children’s home): light blue accent, same size. */
+.pc-coming-soon {
+  color: var(--light-blue);
+  font-weight: inherit;
+}
 .pc-tint-hero-intro {
   max-width: 560px;
   margin: 24px 0 0;

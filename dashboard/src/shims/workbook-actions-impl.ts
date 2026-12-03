@@ -133,7 +133,8 @@ export async function createAction(_: FormState, formData: FormData): Promise<Fo
     source_row: index + 1,
   }));
 
-  if (auth.canReassignActions && parsed.data.support_manager_id && !ownerIds.includes(parsed.data.support_manager_id)) {
+  // The database checks who may be named as support (reassign, or the support permission).
+  if (parsed.data.support_manager_id && !ownerIds.includes(parsed.data.support_manager_id)) {
     participants.push({
       action_id: newAction.id,
       manager_id: parsed.data.support_manager_id,
@@ -163,8 +164,9 @@ export async function updateAction(_: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { message: "Check the highlighted fields.", errors: z.flattenError(parsed.error).fieldErrors };
   const auth = await requireEditor();
   if (!auth.canEditActions) return { message: "You do not have permission to edit actions." };
-  const changesAssignment = formData.has("owner_managers_present") || formData.has("support_manager_id");
-  if (changesAssignment && !auth.canReassignActions) {
+  const changesOwners = formData.has("owner_managers_present");
+  const changesSupport = formData.has("support_manager_id");
+  if (changesOwners && !auth.canReassignActions) {
     return { message: "You do not have permission to reassign actions." };
   }
   const { supabase } = auth;
@@ -182,7 +184,7 @@ export async function updateAction(_: FormState, formData: FormData): Promise<Fo
   if (error) return { message: error.message };
   if (!updatedAction) return { message: "You do not have permission to edit this action." };
 
-  if (changesAssignment) {
+  if (changesOwners) {
     const { data: existingParts, error: participantsError } = await supabase
       .from("action_participants")
       .select("id, manager_id, responsibility_type")
@@ -251,6 +253,36 @@ export async function updateAction(_: FormState, formData: FormData): Promise<Fo
     if (obsoleteIds.length > 0) {
       const { error: deleteError } = await supabase.from("action_participants").delete().in("id", obsoleteIds);
       if (deleteError) return { message: deleteError.message };
+    }
+  }
+
+  // Support on its own: people with the "Add support managers" permission do not touch the owners.
+  if (changesSupport && !changesOwners) {
+    const { data: parts, error: partsError } = await supabase
+      .from("action_participants")
+      .select("id, manager_id, responsibility_type")
+      .eq("action_id", id);
+    if (partsError) return { message: partsError.message };
+    if (support_manager_id && parts?.some((part) => part.manager_id === support_manager_id && part.responsibility_type !== "Support")) {
+      return { message: "That person already leads this action." };
+    }
+    const currentSupports = (parts ?? []).filter((part) => part.responsibility_type === "Support");
+    if (support_manager_id && !currentSupports.some((part) => part.manager_id === support_manager_id)) {
+      const { error: supportError } = await supabase.from("action_participants").insert({
+        action_id: id,
+        manager_id: support_manager_id,
+        responsibility_type: "Support",
+        responsibility_text: "Support lead managers",
+        source_workbook: "dashboard",
+        source_row: (parts?.length ?? 0) + 1,
+      });
+      if (supportError) return { message: supportError.code === "42501" ? "You do not have permission to add this support manager." : supportError.message };
+    }
+    const obsolete = currentSupports.filter((part) => part.manager_id !== support_manager_id).map((part) => part.id);
+    if (obsolete.length) {
+      const { data: removed, error: removeError } = await supabase.from("action_participants").delete().in("id", obsolete).select("id");
+      if (removeError) return { message: removeError.message };
+      if (removed?.length !== obsolete.length) return { message: "You do not have permission to remove this support manager." };
     }
   }
 
@@ -881,6 +913,7 @@ const managerPermissionSchema = z.enum([
   "can_delete_actions",
   "can_manage_employees",
   "can_reassign_actions",
+  "can_assign_support",
   "can_sign_off_actions",
   "can_manage_logins",
 ]);
@@ -908,11 +941,13 @@ export async function setManagerPermission(
     if (permission === "can_add_actions" && enabled) updates.can_edit_actions = true;
     if (permission === "can_delete_actions" && enabled) updates.can_edit_actions = true;
     if (permission === "can_reassign_actions" && enabled) updates.can_edit_actions = true;
+    if (permission === "can_assign_support" && enabled) updates.can_edit_actions = true;
     if (permission === "can_sign_off_actions" && enabled) updates.can_edit_actions = true;
     if (permission === "can_edit_actions" && !enabled) {
       updates.can_add_actions = false;
       updates.can_delete_actions = false;
       updates.can_reassign_actions = false;
+      updates.can_assign_support = false;
       updates.can_sign_off_actions = false;
     }
 

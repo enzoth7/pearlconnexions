@@ -20,11 +20,12 @@ const services = [
     title: 'Children’s Home',
     image: '/images/home/card-childrens-home-brick-house.webp',
     alt: 'Red brick family house with a hedge and lawn',
+    badge: 'Coming soon',
   },
 ];
 
 const facts = [
-  { icon: 'home', w: 51, h: 52, value: '5', label: 'supported living homes across South London' },
+  { icon: 'home', w: 51, h: 52, value: '6', label: 'homes across South London, for young people and adults' },
   { icon: 'user', w: 52, h: 47, value: '18+', label: 'adults in supported living, building independence' },
   { icon: 'checklist', w: 52, h: 52, value: '6 steps', label: 'from first referral to an early review' },
 ];
@@ -139,6 +140,7 @@ export default function Home() {
                   fill
                   sizes="(max-width: 900px) 100vw, 420px"
                 />
+                {'badge' in service ? <small className="pc-service-card-badge">{service.badge}</small> : null}
                 <span className="pc-service-card-title">{service.title}</span>
               </Link>
             ))}

@@ -15,12 +15,18 @@ function PhotoPlaceholder({ className }: { className: string }) {
   );
 }
 
-/** One large photo and four small ones, with a dialog that shows them all. */
+/**
+ * One large photo and up to four small ones, with a dialog that shows them all.
+ * With fewer than four small photos the last ones widen to fill the grid, so a
+ * home never shows empty tiles. Only a home with no photos gets placeholders.
+ */
 export function HomeGallery({ name, photos }: { name: string; photos: Photo[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [main, ...rest] = photos;
   const thumbs = rest.slice(0, 4);
-  const missing = 4 - thumbs.length;
+  const missing = main ? 0 : 4;
+  const isWide = (index: number) =>
+    thumbs.length <= 2 || (thumbs.length === 3 && index === 2);
 
   return (
     <div className="pc-gallery">
@@ -39,8 +45,11 @@ export function HomeGallery({ name, photos }: { name: string; photos: Photo[] })
         ) : (
           <PhotoPlaceholder className="pc-gallery-main" />
         )}
-        {thumbs.map((photo) => (
-          <div className="pc-gallery-thumb" key={photo.src}>
+        {thumbs.map((photo, index) => (
+          <div
+            className={isWide(index) ? 'pc-gallery-thumb pc-gallery-thumb-wide' : 'pc-gallery-thumb'}
+            key={photo.src}
+          >
             <Image
               className="pc-photo"
               src={photo.src}

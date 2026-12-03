@@ -6,8 +6,8 @@ export const referralPhoneHref = 'tel:+447470906740';
 export const operationsEmail = 'operations@pearlconnexions.com';
 export const hrEmail = 'hr@pearlconnexions.com';
 export const financeEmail = 'finance@pearlconnexions.com';
-// The handbooks spell this mailbox "clincalrm@"; confirm the spelling with Joel.
-export const complaintsEmail = 'clinicalrm@pearlconnexions.com';
+// Feedback and complaints go to HR (Joel, 27/11/2026).
+export const complaintsEmail = 'hr@pearlconnexions.com';
 
 // Office address published at https://www.pearlconnexions.com/contact.
 export const officeAddress = {

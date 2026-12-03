@@ -104,20 +104,25 @@ export function summariseMonth({ month, homes, costs, previousCosts, payroll, in
   totals.margin = round(totals.income - totals.running - totals.staff);
 
   const alerts: Alert[] = [];
+  // A month that has not started yet has nothing to flag.
+  const future = month > monthStart(today);
+  if (future) return { houses, totals, alerts, future };
+  const listed = (names: string[]) => names.length > 5 ? `${names.slice(0, 5).join(", ")} and ${names.length - 5} more` : names.join(", ");
   if (budget > 0 && totals.running > budget) alerts.push({ tone: "red", label: "Running costs over budget", detail: `£${(totals.running - budget).toLocaleString("en-GB", { maximumFractionDigits: 2 })} over the £${budget.toLocaleString("en-GB")} monthly budget`, href: "/finance/expenses" });
   const unpaid = payroll.filter(entry => payStatus(entry, today) === "Unpaid");
   if (unpaid.length) alerts.push({ tone: "red", label: "Incomplete payments", detail: `${unpaid.length} ${unpaid.length === 1 ? "person" : "people"} not paid after the pay date: ${unpaid.map(entry => entry.staff_name).join(", ")}`, href: "/finance/payroll" });
   const missingInvoices = payroll.filter(entry => !entry.invoice_received);
-  if (missingInvoices.length) alerts.push({ tone: "amber", label: "Staff invoices missing", detail: missingInvoices.map(entry => entry.staff_name).join(", "), href: "/finance/payroll" });
+  if (missingInvoices.length) alerts.push({ tone: "amber", label: "Staff invoices missing", detail: listed(missingInvoices.map(entry => entry.staff_name)), href: "/finance/payroll" });
   const missingTimesheets = payroll.filter(entry => entry.timesheet_required && !entry.timesheet_received);
-  if (missingTimesheets.length) alerts.push({ tone: "amber", label: "Timesheets missing", detail: missingTimesheets.map(entry => entry.staff_name).join(", "), href: "/finance/payroll" });
+  if (missingTimesheets.length) alerts.push({ tone: "amber", label: "Timesheets missing", detail: listed(missingTimesheets.map(entry => entry.staff_name)), href: "/finance/payroll" });
   const misallocated = payroll.filter(entry => Math.abs(unallocated(entry)) >= 0.01 && Number(entry.total_gbp) > 0);
-  if (misallocated.length) alerts.push({ tone: "amber", label: "Pay not shared between houses", detail: misallocated.map(entry => entry.staff_name).join(", "), href: "/finance/payroll" });
+  if (misallocated.length) alerts.push({ tone: "amber", label: "Pay not shared between houses", detail: listed(misallocated.map(entry => entry.staff_name)), href: "/finance/payroll" });
   const missingFixed = previousCosts.filter(previous => previous.recurring && !costs.some(line => line.home_id === previous.home_id && line.description.trim().toLowerCase() === previous.description.trim().toLowerCase()));
-  if (missingFixed.length) alerts.push({ tone: "amber", label: "Fixed costs missing this month", detail: missingFixed.map(line => `${line.description} (${row(line.home_id ?? OFFICE).name})`).join(", "), href: "/finance/expenses" });
+  if (!costs.length && missingFixed.length) alerts.push({ tone: "amber", label: "No running costs entered yet", detail: `Copy the ${missingFixed.length} fixed costs from the previous month in Expenses, then adjust them`, href: "/finance/expenses" });
+  else if (missingFixed.length) alerts.push({ tone: "amber", label: "Fixed costs missing this month", detail: listed(missingFixed.map(line => `${line.description} (${row(line.home_id ?? OFFICE).name})`)), href: "/finance/expenses" });
   const inactiveCosts = costs.filter(line => line.home_id && homes.find(home => home.id === line.home_id)?.active === false);
   if (inactiveCosts.length) alerts.push({ tone: "sky", label: "Costs on an inactive house", detail: [...new Set(inactiveCosts.map(line => `${row(line.home_id!).name}: ${line.description}`))].join(", "), href: "/finance/expenses" });
   if (totals.outstanding > 0) alerts.push({ tone: "sky", label: "Council income still to collect", detail: `£${totals.outstanding.toLocaleString("en-GB", { maximumFractionDigits: 2 })} of this month's invoices`, href: "/finance/invoices" });
 
-  return { houses, totals, alerts };
+  return { houses, totals, alerts, future };
 }

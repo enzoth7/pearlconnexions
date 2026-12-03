@@ -49,7 +49,7 @@ export function EnquiryForm() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, subject: `Enquiry about ${payload.service}` }),
+        body: JSON.stringify({ ...payload, subject: `Enquiry about ${payload.service}`, trap: value('pc_trap') }),
       });
       if (response.ok) {
         form.reset();
@@ -73,6 +73,10 @@ export function EnquiryForm() {
 
   return (
     <form className="pc-form pc-enquiry-form" onSubmit={handleSubmit} noValidate>
+      <div className="pc-form-trap" aria-hidden="true">
+        <label htmlFor="enquiry-trap">Leave this field empty</label>
+        <input id="enquiry-trap" name="pc_trap" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="pc-field">
         <label htmlFor="enquiry-name">Name and organisation</label>
         <input

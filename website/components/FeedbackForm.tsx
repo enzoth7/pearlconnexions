@@ -33,6 +33,7 @@ export function FeedbackForm() {
           name: String(data.get('name') ?? '').trim(),
           contact: String(data.get('contact') ?? '').trim(),
           message,
+          trap: String(data.get('pc_trap') ?? ''),
         }),
       });
       if (response.ok) {
@@ -48,6 +49,10 @@ export function FeedbackForm() {
 
   return (
     <form className="pc-form" onSubmit={handleSubmit} noValidate>
+      <div className="pc-form-trap" aria-hidden="true">
+        <label htmlFor="feedback-trap">Leave this field empty</label>
+        <input id="feedback-trap" name="pc_trap" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="pc-field">
         <label htmlFor="feedback-name">Your name (optional)</label>
         <input id="feedback-name" name="name" type="text" autoComplete="name" maxLength={100} placeholder="e.g. Sam" />

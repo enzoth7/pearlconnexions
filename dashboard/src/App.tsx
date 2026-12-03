@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { firstWorkspacePath } from "@/lib/workspace-sections";
+import { workspaceReturnPath } from "@/lib/workspace-return";
 import { getAccessContext, clearAccessContext, type AccessContext } from "./shims/auth";
 import { supabase } from "./shims/supabase";
 import { navigate, RouteRedirect, usePathname, useSearchParams } from "./shims/navigation";
@@ -72,11 +73,17 @@ export default function App() {
       const version = authVersion;
       currentUserId.current = session?.user.id ?? null;
       clearAccessContext(); clearDataCache(); clearPages();
-      getAccessContext().then(value => {
+      // Supabase still holds its auth lock while this callback runs: queries started
+      // here go out without the new session (as anon) and the profile comes back
+      // empty, which sent people back to the login page. Load once the lock is free.
+      window.setTimeout(() => {
         if (!active || version !== authVersion) return;
-        currentUserId.current = value?.userId ?? null;
-        setContext(value);
-      }).catch(() => { if (active && version === authVersion) setContext(null); });
+        getAccessContext().then(value => {
+          if (!active || version !== authVersion) return;
+          currentUserId.current = value?.userId ?? null;
+          setContext(value);
+        }).catch(() => { if (active && version === authVersion) setContext(null); });
+      }, 0);
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
@@ -100,17 +107,25 @@ export default function App() {
       return;
     }
     if (context === undefined) return;
+    // Signed in while on the login page (the sign-in finished after "/" had already
+    // sent us back here): continue to the requested page or the first workspace.
+    if (pathname === "/login" && context && new URLSearchParams(search).get("switch") !== "1") {
+      const requested = workspaceReturnPath(new URLSearchParams(search).get("next"));
+      navigate(requested !== "/" ? requested : firstWorkspacePath(context), true);
+      return;
+    }
     if (pathname === "/") { navigate(context ? firstWorkspacePath(context) : "/login", true); return; }
     if (pathname === "/director") { navigate("/qa", true); return; }
     if (pathname === "/portal") { navigate("/qa/monthly-reports", true); return; }
     if (pathname === "/director/reviews") { navigate("/qa/reviews", true); return; }
-    if (pathname === "/director/homes") { navigate("/qa/homes", true); return; }
+    // Houses moved to one Homes area (27/11/2026): old links keep working.
+    if (pathname === "/director/homes" || pathname === "/qa/homes" || pathname === "/config/houses" || pathname === "/config/website") { navigate("/homes", true); return; }
     if (pathname === "/director/finance") { navigate("/finance", true); return; }
     if (pathname === "/maintenance/dashboard") { navigate("/maintenance/overview", true); return; }
     if (pathname === "/director/hr") { navigate("/hr", true); return; }
     if (pathname === "/director/users") { navigate("/config/users", true); return; }
     if (pathname === "/workbook/team") { navigate(context?.canManageEmployees || context?.role === "director" ? "/config/users" : "/workbook", true); return; }
-    if (pathname === "/config") { navigate(context && canLoadRoute(context, matchRoute("/config/users")!.route) ? "/config/users" : context && canLoadRoute(context, matchRoute("/config/houses")!.route) ? "/config/houses" : "/config/activity-log", true); return; }
+    if (pathname === "/config") { navigate(context && canLoadRoute(context, matchRoute("/config/users")!.route) ? "/config/users" : "/config/activity-log", true); return; }
     const match = matchRoute(pathname);
     if (!match) return;
     if (!match.route.ownShell && !context) { navigate("/login", true); return; }

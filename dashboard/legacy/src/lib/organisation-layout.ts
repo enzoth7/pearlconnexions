@@ -1,4 +1,4 @@
-import { organisationByArea, organisationRole, type OrgHome, type OrgPerson } from "@/lib/organisation";
+import { leadsHouses, organisationByArea, organisationRole, type OrgHome, type OrgPerson } from "@/lib/organisation";
 
 /** One box in the organisation chart. "stack" lays children out as a vertical list under a rail. */
 export type ChartNode = {
@@ -39,7 +39,10 @@ export function chartTree(people: OrgPerson[], homes: OrgHome[] = []) {
     const shared = area.people.filter(person => sharedAreas[person.name.trim().toLocaleLowerCase("en-GB")]);
     const own = area.people.filter(person => !shared.includes(person));
     const children = own.map(person => toPerson(person, area.label, area.id));
-    if (area.houses.length) children.push({
+    const lead = own.find(leadsHouses);
+    // House leads hang from the manager they report to; without one they stay under the service.
+    const houseParent = lead ? children.find(child => child.id === `person-${lead.id}`)!.children : children;
+    if (area.houses.length) houseParent.push({
       id: `houses-${area.id}`, kind: "group", label: "Houses", area: area.id, stack: true,
       children: area.houses.map(person => ({ id: `house-${person.id}`, kind: "house", label: person.name, detail: person.house, area: area.id, children: [] })),
     });

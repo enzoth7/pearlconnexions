@@ -4,6 +4,7 @@ import { useEffect, useActionState } from "react";
 import { X, Plus } from "lucide-react";
 import { createAction, type FormState } from "@/workbook/actions";
 import { type Manager, type Workstream } from "@/workbook/lib/utils";
+import { SupportManagerSelect, type SupportOption } from "@/workbook/components/support-manager-select";
 import { ManagerMultiSelect } from "@/workbook/components/manager-multi-select";
 
 const initial: FormState = {};
@@ -11,14 +12,14 @@ const initial: FormState = {};
 function Result({ state }: { state: FormState }) {
   if (!state.message) return null;
   return (
-    <p
+    <div
       aria-live="polite"
       className={`rounded-lg p-3 text-sm font-semibold ${
         state.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
       }`}
     >
       {state.message}
-    </p>
+    </div>
   );
 }
 
@@ -26,18 +27,20 @@ export function NewActionDialog({
   workstreams,
   managers,
   canReassignAction,
+  supportOptions,
   isOpen,
   onClose,
 }: {
   workstreams: Workstream[];
   managers: Manager[];
   canReassignAction: boolean;
+  supportOptions: SupportOption[];
   isOpen: boolean;
   onClose: () => void;
 }) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && isOpen) {
+      if (e.key === "Escape" && isOpen && !e.defaultPrevented) {
         onClose();
       }
     }
@@ -84,6 +87,7 @@ export function NewActionDialog({
             workstreams={workstreams}
             managers={managers}
             canReassignAction={canReassignAction}
+            supportOptions={supportOptions}
             onClose={onClose}
           />
         </div>
@@ -96,11 +100,13 @@ function NewActionForm({
   workstreams,
   managers,
   canReassignAction,
+  supportOptions,
   onClose,
 }: {
   workstreams: Workstream[];
   managers: Manager[];
   canReassignAction: boolean;
+  supportOptions: SupportOption[];
   onClose: () => void;
 }) {
   const [state, formAction, pending] = useActionState(createAction, initial);
@@ -130,8 +136,8 @@ function NewActionForm({
           </select>
         </div>
         <div className="rounded-xl border border-[#0097B2]/20 bg-[#E0F7FA]/50 px-4 py-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#007A91]">Reference</p>
-          <p className="mt-1 text-sm font-semibold text-slate-700">Generated automatically after creation</p>
+          <div className="text-xs font-bold uppercase tracking-wide text-[#007A91]">Reference</div>
+          <div className="mt-1 text-sm font-semibold text-slate-700">Generated automatically after creation</div>
         </div>
       </div>
 
@@ -177,17 +183,17 @@ function NewActionForm({
             <option value="">One-off action</option>
             <option value="monthly">Monthly compliance task (same day every month)</option>
           </select>
-          <p className="mt-1 text-xs text-slate-500">
+          <div className="mt-1 text-xs text-slate-500">
             A monthly task appears on its own each month with the deadline&apos;s day of the month. Each month only counts as done once it is signed off.
-          </p>
+          </div>
         </div>
       </div>
 
       {canReassignAction ? <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
         <h3 className="text-sm font-bold text-slate-800">Ownership &amp; Support</h3>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <div className="mt-0.5 text-xs text-slate-500">
           Assign one or more managers to lead the action, plus optional support.
-        </p>
+        </div>
         <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
           <ManagerMultiSelect
             managers={managers}
@@ -195,25 +201,13 @@ function NewActionForm({
             menuClassName="sm:w-[32rem]"
           />
 
-          <div>
-            <label className="label" htmlFor="new-support-manager">
-              Support Manager
-            </label>
-            <p className="mb-2 text-xs text-slate-500">
-              Select an optional manager to provide support.
-            </p>
-            <select className="field" id="new-support-manager" name="support_manager_id" defaultValue="">
-              <option value="">None</option>
-              {managers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SupportManagerSelect id="new-support-manager" options={supportOptions} />
         </div>
       </div> : (
-        <p className="text-sm text-slate-500">This action will be assigned to you automatically.</p>
+        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+          <div className="text-sm text-slate-500">This action will be assigned to you automatically.</div>
+          {supportOptions.length > 0 && <SupportManagerSelect id="new-support-manager" options={supportOptions} />}
+        </div>
       )}
 
       <div className="pt-2">

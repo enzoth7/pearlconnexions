@@ -4,22 +4,27 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { HomeGallery } from '@/components/HomeGallery';
 import { ArrowLink, Icon } from '@/components/pc';
-import { guideFor } from '@/lib/home-guides';
-import { homeBySlug, homes } from '@/lib/homes';
-import { cardPhoto, homeDetails, type IconRef } from '@/lib/home-details';
+import { legacyHomeSlugs, vacanciesUpdatedLabel, vacancyLabel } from '@/lib/homes';
+import type { IconRef } from '@/lib/home-details';
+import { getHome, getHomes } from '@/lib/site-data';
 import { referralPhone, referralPhoneHref } from '@/lib/contact';
 
 type HomePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return homes.map((home) => ({ slug: home.slug }));
+// Pages are built for the known homes and refreshed from the dashboard; a home
+// added later in the dashboard is rendered on first visit.
+export const revalidate = 300;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return (await getHomes()).map((home) => ({ slug: home.slug }));
 }
 
 export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const home = homeBySlug(slug);
+  const home = await getHome(slug);
   if (!home) return {};
   return {
     title: home.name,
@@ -37,22 +42,35 @@ function SizedIcon({ icon, size }: { icon: IconRef; size: number }) {
 export default async function HomePage({ params }: HomePageProps) {
   const { slug } = await params;
 
-  if (slug === 'victoria-road') redirect('/supported-accommodation');
+  if (legacyHomeSlugs[slug]) redirect(`/homes/${legacyHomeSlugs[slug]}`);
   if (slug === 'brambles-acre') redirect('/childrens-home');
-  if (slug === 'onyx') redirect('/homes/friday-road');
 
-  const home = homeBySlug(slug);
-  const detail = homeDetails[slug];
-  if (!home || !detail) notFound();
+  const homes = await getHomes();
+  const home = homes.find((item) => item.slug === slug);
+  if (!home) notFound();
+  const detail = home.detail;
 
-  const guide = guideFor(slug);
-  const others = homes.filter((other) => other.slug !== home.slug).slice(0, 3);
-  const { lat, lon } = detail.mapCenter;
-  const mapBounds = [lon - 0.02, lat - 0.012, lon + 0.02, lat + 0.012]
-    .map((coordinate) => coordinate.toFixed(4))
-    .join(',');
-  const openStreetMapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(mapBounds)}&layer=mapnik`;
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${detail.area}, London, UK`)}`;
+  // Homes of the same kind first, then the rest.
+  const sameKind = homes.filter((other) => other.slug !== home.slug && other.provision === home.provision);
+  const others = [
+    ...sameKind,
+    ...homes.filter((other) => other.slug !== home.slug && other.provision !== home.provision),
+  ].slice(0, 3);
+  const othersTitle = sameKind.length >= 3 ? `Other ${home.provisionTitle.toLowerCase()} homes` : 'Our other homes';
+  const vacancies = vacancyLabel(home);
+  const vacanciesUpdated = vacanciesUpdatedLabel(home);
+  const map = detail.mapCenter
+    ? (() => {
+        const { lat, lon } = detail.mapCenter;
+        const bounds = [lon - 0.02, lat - 0.012, lon + 0.02, lat + 0.012]
+          .map((coordinate) => coordinate.toFixed(4))
+          .join(',');
+        return {
+          embed: `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bounds)}&layer=mapnik`,
+          google: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${detail.area}, London, UK`)}`,
+        };
+      })()
+    : null;
 
   return (
     <main id="content">
@@ -116,40 +134,35 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             </section>
 
-            {guide ? (
-              <section className="pc-home-guide" aria-labelledby="home-guide-heading">
-                <h2 id="home-guide-heading">Home guide</h2>
-                <p className="pc-home-overview">
-                  Download the guide for {home.name}, including what to expect
-                  and who to contact.
-                </p>
-                <div className="pc-home-guide-actions">
-                  <a className="pc-button" href={guide.url} rel="noopener noreferrer">
-                    Download resource
-                  </a>
-                  <div className="pc-home-guide-meta">
-                    PDF, {guide.size}, Reviewed {guide.reviewed}
-                  </div>
-                </div>
-              </section>
-            ) : null}
+            {/* Handbooks hold full addresses and photos, so they are shared on request only (GDPR, 27/11/2026). */}
+            <section className="pc-home-guide" aria-labelledby="home-guide-heading">
+              <h2 id="home-guide-heading">Home handbook</h2>
+              <p className="pc-home-overview">
+                Handbooks are available on request. Ask our team and we will
+                share the {home.name} handbook with you.
+              </p>
+              <div className="pc-home-guide-actions">
+                <ArrowLink href="/contact">Request the handbook</ArrowLink>
+              </div>
+            </section>
 
             <section>
               <h2>Where you’ll be</h2>
-              <iframe
-                className="pc-home-map"
-                src={openStreetMapUrl}
-                title={`Interactive map of the approximate ${detail.area} area`}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-              <p className="pc-home-map-note">
-                Approximate area. The exact address is shared during the referral
-                process.
-              </p>
-              <a className="pc-home-map-link" href={googleMapsUrl} target="_blank" rel="noopener noreferrer">
-                Open {detail.area} in Google Maps
-              </a>
+              {map ? (
+                <>
+                  <iframe
+                    className="pc-home-map"
+                    src={map.embed}
+                    title={`Interactive map of the approximate ${detail.area} area`}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                  <p className="pc-home-map-note">Approximate area.</p>
+                  <a className="pc-home-map-link" href={map.google} target="_blank" rel="noopener noreferrer">
+                    Open {detail.area} in Google Maps
+                  </a>
+                </>
+              ) : null}
               <ul className="pc-home-nearby">
                 {detail.nearby.map((item) => (
                   <li key={item.title}>
@@ -167,9 +180,8 @@ export default async function HomePage({ params }: HomePageProps) {
           <aside className="pc-enquiry-sticky" aria-labelledby="ask-heading">
             <h2 id="ask-heading">Ask about this home</h2>
             <p>
-              Exact address and availability are shared safely during the
-              referral process. A vacancy does not automatically mean a suitable
-              match.
+              Tell us about the person you support and we will confirm whether
+              this home could be a good match.
             </p>
             <dl>
               <div>
@@ -184,7 +196,18 @@ export default async function HomePage({ params }: HomePageProps) {
                 <dt>Area</dt>
                 <dd>{home.location}</dd>
               </div>
+              {vacancies ? (
+                <div>
+                  <dt>Vacancies</dt>
+                  <dd className={home.vacancies && home.vacancies > 0 ? 'pc-vacancy-value' : 'pc-vacancy-value-none'}>
+                    {vacancies}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
+            {vacanciesUpdated ? (
+              <small className="pc-vacancy-updated">Vacancies updated {vacanciesUpdated}</small>
+            ) : null}
             <Link className="pc-button pc-button-block" href="/referrals">
               Discuss a referral
             </Link>
@@ -197,10 +220,10 @@ export default async function HomePage({ params }: HomePageProps) {
 
       <section className="pc-other-homes">
         <div className="shell">
-          <h2>Other supported living homes</h2>
+          <h2>{othersTitle}</h2>
           <div className="pc-other-grid">
             {others.map((other) => {
-              const photo = cardPhoto(other.slug);
+              const photo = other.detail.card ?? other.detail.gallery[0];
               return (
                 <article key={other.slug}>
                   <Link className="pc-other-media" href={`/homes/${other.slug}`} tabIndex={-1} aria-hidden="true">

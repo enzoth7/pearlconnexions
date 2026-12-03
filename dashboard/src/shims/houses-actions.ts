@@ -10,6 +10,7 @@ const houseSchema = z.object({
   neighbourhood: z.string().trim().max(120).refine(value => value.length === 0 || value.length >= 2),
   address: z.string().trim().max(300).refine(value => value.length === 0 || value.length >= 5),
   provision: z.enum(["Children's Home", "Supported Living", "Supported Accommodation"]),
+  total_beds: z.number().int().min(0).max(99).nullable(),
   active: z.boolean(),
 });
 
@@ -20,6 +21,7 @@ export async function saveHouse(formData: FormData): Promise<{ ok: boolean; mess
     neighbourhood: formData.get("neighbourhood") ?? "",
     address: formData.get("address"),
     provision: formData.get("provision"),
+    total_beds: formData.get("total_beds") ? Number(formData.get("total_beds")) : null,
     active: formData.get("active") === "on",
   });
   if (!parsed.success || (!parsed.data.id && parsed.data.address.length < 5)) {
@@ -46,8 +48,7 @@ export async function saveHouse(formData: FormData): Promise<{ ok: boolean; mess
     if (!created) return { ok: false, message: "Could not assign a house code. Please try again." };
   }
 
-  revalidatePath("/config/houses");
+  revalidatePath("/homes");
   revalidatePath("/config/permissions");
-  revalidatePath("/qa/homes");
   return { ok: true, message: id ? "House updated." : "House added." };
 }

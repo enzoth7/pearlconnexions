@@ -10,9 +10,8 @@ import {
   Statement,
   TintSplit,
 } from '@/components/service-blocks';
-import { homes } from '@/lib/homes';
+import { getHomesFor } from '@/lib/site-data';
 import { supportItems } from '@/lib/support-items';
-import { cardPhoto } from '@/lib/home-details';
 
 export const metadata: Metadata = {
   title: 'Supported Living',
@@ -20,7 +19,8 @@ export const metadata: Metadata = {
     'Supported living for adults aged 18+ across five South London homes, with support planned around the person.',
 };
 
-export default function SupportedLivingPage() {
+export default async function SupportedLivingPage() {
+  const slHomes = await getHomesFor('supported-living');
   return (
     <main id="content">
       <TintHero
@@ -71,8 +71,8 @@ export default function SupportedLivingPage() {
             placement discussion.
           </p>
           <div className="pc-home-cards pc-home-cards-3">
-            {homes.map((home) => {
-              const photo = cardPhoto(home.slug);
+            {slHomes.map((home) => {
+              const photo = home.detail.card ?? home.detail.gallery[0];
               return (
                 <article className="pc-home-card" key={home.slug}>
                   <Link

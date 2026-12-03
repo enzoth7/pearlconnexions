@@ -66,6 +66,7 @@ export function isMissingGranularPermissionsColumn(error: SupabaseErrorLike | nu
       message.includes("can_edit_actions") ||
       message.includes("can_delete_actions") ||
       message.includes("can_reassign_actions") ||
+      message.includes("can_assign_support") ||
       message.includes("can_sign_off_actions") ||
       message.includes("can_manage_logins"))
   );
@@ -225,7 +226,7 @@ export async function getManagers(): Promise<Manager[]> {
   const { supabase, isManager, managerId } = await requireAuth();
   let { data, error } = await supabase
     .from("managers")
-    .select("id, name, role_title, email, source_code, include_in_org_chart, parent_manager_id, can_manage_employees, can_add_actions, can_edit_actions, can_delete_actions, can_reassign_actions, can_sign_off_actions, can_manage_logins")
+    .select("id, name, role_title, email, source_code, include_in_org_chart, parent_manager_id, can_manage_employees, can_add_actions, can_edit_actions, can_delete_actions, can_reassign_actions, can_assign_support, can_sign_off_actions, can_manage_logins")
     .order("name");
 
   if (isMissingGranularPermissionsColumn(error)) {
@@ -241,6 +242,7 @@ export async function getManagers(): Promise<Manager[]> {
       can_delete_actions: false,
       can_reassign_actions: true,
       can_sign_off_actions: true,
+      can_assign_support: false,
       can_manage_logins: Boolean(manager.can_manage_employees),
     })) ?? null;
     error = compatibilityResult.error;
@@ -258,6 +260,7 @@ export async function getManagers(): Promise<Manager[]> {
       can_edit_actions: true,
       can_delete_actions: false,
       can_reassign_actions: true,
+      can_assign_support: false,
       can_sign_off_actions: true,
       can_manage_logins: false,
     })) ?? null;
@@ -269,6 +272,21 @@ export async function getManagers(): Promise<Manager[]> {
   return isManager && managerId ? filterManagerTree(managers, managerId) : managers;
 }
 
+/** Colleagues a manager may name as support. Empty without the "Add support managers" permission. */
+export async function getSupportOptions(): Promise<Array<{ id: string; name: string }>> {
+  const { supabase } = await requireAuth();
+  const { data, error } = await supabase.rpc("support_manager_options");
+  return error ? [] : ((data ?? []) as Array<{ id: string; name: string }>);
+}
+
+/** Choices for the support field: everyone for a director, otherwise permitted colleagues plus the own team. */
+export async function getSupportChoices(): Promise<Array<{ id: string; name: string }>> {
+  const [auth, managers, options] = await Promise.all([requireAuth(), getManagers(), getSupportOptions()]);
+  if (auth.isDirector) return managers;
+  const choices = [...options, ...(auth.canReassignActions ? managers : [])].map(({ id, name }) => ({ id, name }));
+  return [...new Map(choices.map((choice) => [choice.id, choice])).values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function getManagersWithProfiles(): Promise<ManagerDirectory> {
   const { supabase, isManager, managerId } = await requireTeamAdmin();
 
@@ -278,7 +296,7 @@ export async function getManagersWithProfiles(): Promise<ManagerDirectory> {
   ] = await Promise.all([
     supabase
       .from("managers")
-      .select("id, name, role_title, email, source_code, include_in_org_chart, parent_manager_id, can_manage_employees, can_add_actions, can_edit_actions, can_delete_actions, can_reassign_actions, can_sign_off_actions, can_manage_logins")
+      .select("id, name, role_title, email, source_code, include_in_org_chart, parent_manager_id, can_manage_employees, can_add_actions, can_edit_actions, can_delete_actions, can_reassign_actions, can_assign_support, can_sign_off_actions, can_manage_logins")
       .order("name"),
     supabase
       .from("profiles")
@@ -302,6 +320,7 @@ export async function getManagersWithProfiles(): Promise<ManagerDirectory> {
       can_delete_actions: false,
       can_reassign_actions: true,
       can_sign_off_actions: true,
+      can_assign_support: false,
       can_manage_logins: Boolean(manager.can_manage_employees),
     })) ?? null;
     managersError = compatibilityResult.error;
@@ -321,6 +340,7 @@ export async function getManagersWithProfiles(): Promise<ManagerDirectory> {
       can_edit_actions: true,
       can_delete_actions: false,
       can_reassign_actions: true,
+      can_assign_support: false,
       can_sign_off_actions: true,
       can_manage_logins: false,
     })) ?? null;
@@ -355,6 +375,7 @@ export async function getManagersWithProfiles(): Promise<ManagerDirectory> {
       can_edit_actions: manager.can_edit_actions !== false,
       can_delete_actions: Boolean(manager.can_delete_actions),
       can_reassign_actions: manager.can_reassign_actions !== false,
+      can_assign_support: Boolean(manager.can_assign_support),
       can_sign_off_actions: manager.can_sign_off_actions !== false,
       can_manage_logins: Boolean(manager.can_manage_logins),
       profile_id: linkedProfile?.id || null,

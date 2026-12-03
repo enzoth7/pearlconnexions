@@ -7,6 +7,8 @@ import { useState, useTransition } from "react";
 import { CaptureField } from "@/components/qa-case-fields";
 import { HrFilterHeader } from "@/components/hr-register-controls";
 import { MaintenanceChoiceField, MaintenanceSelectControl, MaintenanceSelectField } from "@/components/maintenance-select";
+import { EscalationPanel, MaintenancePhotos, PendingPhotos } from "@/components/maintenance-follow-up";
+import { notifyAdmin, openEscalation, uploadPhotos } from "@/lib/maintenance-follow-up";
 import { MaintenanceTimeline } from "@/components/maintenance-timeline";
 import { MaintenanceSafetySummary } from "@/components/maintenance-safety-checks";
 import { suggestedMaintenanceTarget, maintenanceTargets } from "@/lib/maintenance-safety";
@@ -47,9 +49,10 @@ function ColumnFilter({ label, value, onChange, options, type = "text" }: { labe
 export function MaintenanceIssues({ homes, records, canManageMaintenance, historical = false }: Props & { historical?: boolean }) {
   const router = useRouter();
   const focus = useSearchParams().get("focus");
-  const heading = focus === "open" ? "Open issues" : focus === "overdue" ? "Overdue issues" : focus === "high" ? "High / urgent issues" : focus === "completed-month" ? "Completed this month" : historical ? "Historical" : "Issues";
+  const heading = focus === "open" ? "Open issues" : focus === "overdue" ? "Overdue issues" : focus === "high" ? "High / urgent issues" : focus === "escalated" ? "Escalated issues" : focus === "completed-month" ? "Completed this month" : historical ? "Historical" : "Issues";
   const today = londonToday();
   const [selected, setSelected] = useState<CaseRecord | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
@@ -81,6 +84,7 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
     if (focus === "open" && row.is_draft) return false;
     if (focus === "overdue" && (row.is_draft || !row.data.due_on || row.data.due_on >= today)) return false;
     if (focus === "high" && (row.is_draft || !["High", "Urgent"].includes(row.data.priority))) return false;
+    if (focus === "escalated" && !openEscalation(row.escalations)) return false;
     if (focus === "completed-month" && !row.data.closed_on?.startsWith(today.slice(0, 7))) return false;
     const status = row.is_draft ? "Draft" : row.status;
     return (!filters.reference || (row.reference ?? "").toLowerCase().includes(filters.reference.toLowerCase()))
@@ -90,9 +94,9 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
       && (!filters.priority || row.data.priority === filters.priority)
       && (!filters.reported || row.occurred_on === filters.reported)
       && (!filters.target || row.data.due_on === filters.target)
-      && (!filters.status || status === filters.status);
+      && (!filters.status || (filters.status === "Escalated" ? Boolean(openEscalation(row.escalations)) : status === filters.status));
   });
-  function open(row: CaseRecord) { setSelected(structuredClone(row)); setErrors({}); setMessage(""); }
+  function open(row: CaseRecord) { setSelected(structuredClone(row)); setErrors({}); setMessage(""); setPhotos([]); }
   function persist(draft: boolean) {
     if (!selected) return;
     const candidate = { ...selected, is_draft: draft };
@@ -103,7 +107,12 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
       const result = await saveCase(candidate);
       setMessage(result.message);
       if (result.errors) setErrors(result.errors);
-      if (result.ok) { setSelected(null); router.refresh(); }
+      if (!result.ok) return;
+      const problems = photos.length ? await uploadPhotos(candidate.id, "before", photos) : [];
+      // The issue is saved either way; the email to admin is an extra.
+      const notice = !draft && selected.is_draft ? await notifyAdmin(candidate.id) : null;
+      setMessage([draft ? "Draft saved." : "Issue saved.", notice?.ok && "Admin has been emailed.", notice && !notice.ok && !notice.notConfigured && "The email to admin could not be sent.", problems.length && `Some photos were not saved. ${problems.join(" ")}`].filter(Boolean).join(" "));
+      setPhotos([]); setSelected(null); router.refresh();
     });
   }
   function changeStatus(row: CaseRecord, status: string) {
@@ -131,7 +140,7 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
           <th scope="col" className="p-3"><ColumnFilter label="Priority" value={filters.priority} onChange={value => setFilter("priority", value)} options={priorityOptions.map(x => ({ value: x, label: x }))} /></th>
           <th scope="col" className="p-3"><ColumnFilter label="Reported" value={filters.reported} onChange={value => setFilter("reported", value)} type="date" /></th>
           <th scope="col" className="p-3"><ColumnFilter label="Target" value={filters.target} onChange={value => setFilter("target", value)} type="date" /></th>
-          <th scope="col" className="p-3"><ColumnFilter label="Status" value={filters.status} onChange={value => setFilter("status", value)} options={["Draft", ...caseStates.maintenance].map(x => ({ value: x, label: x }))} /></th>
+          <th scope="col" className="p-3"><ColumnFilter label="Status" value={filters.status} onChange={value => setFilter("status", value)} options={["Draft", ...caseStates.maintenance, "Escalated"].map(x => ({ value: x, label: x }))} /></th>
           <th scope="col" className="p-3 font-semibold">Actions</th>
         </tr></thead>
         <tbody className="divide-y divide-slate-100">{shown.map(row => <tr key={row.id} className="hover:bg-slate-50">
@@ -146,7 +155,7 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
             ? <MaintenanceSelectControl id={`status-${row.id}`} ariaLabel={`Change status for ${row.title || "issue"}`} value={row.status}
                 options={caseStates.maintenance.map(status => ({ value: status, label: status }))} disabled={pending}
                 onChange={status => changeStatus(row, status)} className={`min-w-36 text-xs font-semibold ${statusTone(row.status)}`} />
-            : badge(row.status, row.is_draft)}</td>
+            : badge(row.status, row.is_draft)}{openEscalation(row.escalations) && <div className="mt-2"><strong className="inline-block rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-900">Escalated</strong></div>}</td>
           <td className="p-3"><button type="button" className={actionClass} title={row.status === "Completed" ? "View completed issue" : "Open issue"} aria-label={`${row.status === "Completed" ? "View completed" : "Open"} ${row.title || "issue"}`} onClick={() => open(row)}>{row.status === "Completed" && !row.is_draft ? <Check size={19} aria-hidden /> : <Plus size={19} aria-hidden />}</button></td>
         </tr>)}</tbody>
       </table>{!shown.length && <div className="p-8 text-center text-sm text-slate-600">{historical ? "No completed issues match these filters." : "No issues match these filters."}</div>}
@@ -169,6 +178,12 @@ export function MaintenanceIssues({ homes, records, canManageMaintenance, histor
         <MaintenanceSelectField name="maintenance_status" label="Status" value={selected.status} options={caseStates.maintenance} disabled={pending || readonly || !canManageMaintenance} error={errors.status} className={statusTone(selected.status)} onChange={value => setSelected({ ...selected, status: value })} />
         {selected.status === "Completed" && <><CaptureField name="maintenance_completed" label="Completion date" value={data.closed_on} type="date" error={errors.closed_on} onChange={value => setData("closed_on", value)} /><CaptureField name="maintenance_resolution" label="Resolution" value={data.resolution} multiline error={errors.resolution} onChange={value => setData("resolution", value)} /></>}
       </fieldset>
+        {selected.version
+          ? <MaintenancePhotos recordId={selected.id} canAdd={!legacyRecord} canRemoveAny={canManageMaintenance} />
+          : <PendingPhotos files={photos} onChange={setPhotos} disabled={pending} />}
+        {Boolean(selected.version) && !selected.is_draft && <EscalationPanel key={selected.id} recordId={selected.id} escalations={selected.escalations ?? []}
+          canEscalate={!historical && records.find(row => row.id === selected.id)?.status !== "Completed"} canResolve={canManageMaintenance}
+          onChange={escalations => { setSelected(current => current ? { ...current, escalations } : null); router.refresh(); }} />}
         {readonly && <div className="text-sm text-slate-600">{legacyRecord ? "This record is preserved in its original format." : "Only the maintenance lead or director can manage this issue."}</div>}
         {!!selected.history?.length && <details className="border-t border-slate-200 pt-4"><summary className="cursor-pointer text-sm font-medium">Status history</summary><ul className="mt-2 space-y-1 text-xs text-slate-600">{[...selected.history].sort((a,b) => b.version-a.version).map(entry => <li key={entry.id}>{entry.from_status || "New"} → {entry.to_status} · {new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",dateStyle:"medium"}).format(new Date(entry.changed_at))}</li>)}</ul></details>}
         {message && <div role="status" className="rounded-lg border border-amber-200 bg-white p-3 text-sm text-amber-950">{message}</div>}
@@ -189,6 +204,7 @@ export function MaintenanceOverview({ homes, records }: Pick<Props, "homes" | "r
   const summary = [
     { label: "Open issues", value: open.length, accent: "text-teal-800", href: "/maintenance?focus=open" },
     { label: "Overdue", value: overdue.length, accent: "text-rose-700", href: "/maintenance?focus=overdue" },
+    { label: "Escalated", value: open.filter(row => openEscalation(row.escalations)).length, accent: "text-rose-700", href: "/maintenance?focus=escalated" },
     { label: "High / urgent", value: high.length, accent: "text-amber-700", href: "/maintenance?focus=high" },
     { label: "Completed this month", value: completedMonth.length, accent: "text-emerald-700", href: "/maintenance/historical?focus=completed-month" },
   ];
@@ -201,7 +217,7 @@ export function MaintenanceOverview({ homes, records }: Pick<Props, "homes" | "r
   const areaColors = ["bg-teal-600", "bg-sky-500", "bg-violet-500", "bg-amber-500", "bg-emerald-500", "bg-rose-500"];
   return <div className="space-y-6">
     <header><h1 className="text-3xl font-semibold tracking-tight">Overview</h1><div className="mt-2 text-sm text-slate-600">Maintenance workload across your homes.</div></header>
-    <section aria-label="Maintenance totals" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Maintenance totals" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {summary.map(item => <Link key={item.label} href={item.href} className="workspace-kpi-link flex min-h-36 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-5 text-center">
         <div className="text-sm font-medium text-[#102c39]">{item.label}</div>
         <strong className={`mt-3 block text-4xl font-semibold ${item.accent}`}>{item.value}</strong>

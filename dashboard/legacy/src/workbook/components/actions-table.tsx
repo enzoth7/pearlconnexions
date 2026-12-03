@@ -40,6 +40,7 @@ export function ActionsTable({
   canEditActions = true,
   canDeleteActions = true,
   canReassignActions = true,
+  supportOptions = [],
   canSignOffActions = true,
   editableActionIds,
   canFilterManagers = canEditActions,
@@ -57,6 +58,7 @@ export function ActionsTable({
   canEditActions?: boolean;
   canDeleteActions?: boolean;
   canReassignActions?: boolean;
+  supportOptions?: Array<{ id: string; name: string }>;
   canSignOffActions?: boolean;
   editableActionIds?: string[];
   canFilterManagers?: boolean;
@@ -518,6 +520,7 @@ export function ActionsTable({
               isOpen={Boolean(selectedAction)}
               canDeleteAction={canDeleteActions}
               canReassignAction={canReassignActions}
+              supportOptions={supportOptions}
               canSignOffAction={canSignOffActions}
               onClose={() => setSelectedAction(null)}
             />
@@ -528,6 +531,7 @@ export function ActionsTable({
               workstreams={workstreams}
               managers={managers}
               canReassignAction={canReassignActions}
+              supportOptions={supportOptions}
               isOpen={isNewActionOpen}
               onClose={() => setIsNewActionOpen(false)}
             />

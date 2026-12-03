@@ -66,7 +66,10 @@ it("offers expanded locations and a custom location in the styled menu", () => {
 });
 
 it("summarises only registered maintenance records by home", () => {
-  render(<MaintenanceOverview homes={homes} records={records} />);
+  // "Completed this month" depends on today's date, so pin it to the records' month.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-04T12:00:00Z"));
+  try { render(<MaintenanceOverview homes={homes} records={records} />); } finally { vi.useRealTimers(); }
   expect(within(screen.getByRole("region", { name: "Maintenance totals" })).getAllByText("1", { selector: "strong" })).toHaveLength(4);
   expect(screen.getByText("By area")).toBeTruthy();
   expect(screen.getByText("Lounge")).toBeTruthy();

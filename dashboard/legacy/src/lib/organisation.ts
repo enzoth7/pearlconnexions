@@ -10,13 +10,14 @@ export type OrganisationArea = { id: string; label: string; people: Organisation
 export type OrgHome = { manager_id: string; home_name: string; provision: string };
 
 // Responsibilities from the supplied team reference; names and visibility come from real accounts.
-const referenceRoles: Record<string, { area: string; role: string }> = {
+const referenceRoles: Record<string, { area: string; role: string; leadsHouses?: boolean }> = {
   "mike wright": { area: "childrens-home", role: "Children’s Home" },
   "renee minott": { area: "supported-living", role: "Business Development · Supported Living" },
   "ruben purmah": { area: "finance", role: "Finance" },
   "shabana haroon": { area: "office", role: "Office Coordinator" },
   "simmone reid": { area: "hr", role: "HR" },
-  "zulaikha halim": { area: "supported-living", role: "Supported Living" },
+  // Registered Manager: the house leads of this service report to this person (27/11 meeting).
+  "zulaikha halim": { area: "supported-living", role: "Registered Manager · Supported Living", leadsHouses: true },
 };
 const areaDefinitions = [
   ["childrens-home", "Children’s Home"], ["supported-living", "Supported Living"],
@@ -25,6 +26,8 @@ const areaDefinitions = [
 ] as const;
 
 function referenceRole(person: OrgPerson) { return referenceRoles[person.name.trim().toLocaleLowerCase("en-GB")]; }
+
+export function leadsHouses(person: OrgPerson) { return Boolean(referenceRole(person)?.leadsHouses); }
 
 export function organisationRole(person: OrgPerson) {
   return referenceRole(person)?.role || person.role_title || (person.director ? "Director" : "Team member");

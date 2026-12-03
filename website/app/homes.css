@@ -59,6 +59,9 @@
 .pc-gallery-main {
   grid-row: 1 / span 2;
 }
+.pc-gallery-thumb-wide {
+  grid-column: span 2;
+}
 .pc-gallery-placeholder {
   display: flex;
   flex-direction: column;
@@ -327,6 +330,19 @@
   font-weight: 600;
   text-align: right;
 }
+.pc-vacancy-value {
+  color: var(--vacancy-green);
+  font-weight: 600;
+}
+.pc-vacancy-value-none {
+  color: var(--navy-75);
+  font-weight: 600;
+}
+.pc-vacancy-updated {
+  margin-top: -8px;
+  color: var(--navy-75);
+  font-size: 13px;
+}
 .pc-call-line {
   align-self: center;
   font-size: 14px;
@@ -417,6 +433,9 @@
   .pc-gallery-thumb {
     aspect-ratio: 80 / 64;
     border-radius: 10px;
+  }
+  .pc-gallery-thumb-wide {
+    grid-column: auto;
   }
   .pc-gallery-button {
     top: 204px;

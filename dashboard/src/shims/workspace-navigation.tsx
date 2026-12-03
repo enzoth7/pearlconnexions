@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, ChevronDown, ChevronRight, ClipboardCheck, Landmark, Link2, LogOut, Settings, UserRound, UsersRound, Wrench, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, ClipboardCheck, House, Inbox, Landmark, Link2, LogOut, Network, Settings, UserRound, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { AccessContext } from "@/lib/auth";
 import { canOpenSection, workspaceSectionGroups } from "@/lib/workspace-sections";
@@ -26,7 +26,6 @@ function availableAreas(qa: AccessContext["role"], workbook: AccessContext["work
       { label: "Recurrences", href: "/qa/recurrences" },
       { label: "Risk assessments", href: "/qa/risks" },
       { label: "Reviews", href: "/qa/reviews" },
-      { label: "Homes", href: "/qa/homes" },
     ],
   });
   if (workbook) areas.push({
@@ -39,15 +38,16 @@ function availableAreas(qa: AccessContext["role"], workbook: AccessContext["work
     ],
   });
   if (finance) areas.push({ label: "Finance", icon: Landmark, sections: [{ label: "Overview", href: "/finance" }, { label: "Expenses", href: "/finance/expenses" }, { label: "Payroll", href: "/finance/payroll" }, { label: "Invoices", href: "/finance/invoices" }] });
-  if (hr) areas.push({ label: "HR", icon: UsersRound, sections: [{ label: "Overview", href: "/hr" }, { label: "Employees", href: "/hr/employees" }, { label: "Coverage", href: "/hr/coverage" }, { label: "Recruitment", href: "/hr/recruitment" }] });
+  if (hr) areas.push({ label: "HR", icon: UsersRound, sections: [{ label: "Overview", href: "/hr" }, { label: "Employees", href: "/hr/employees" }, { label: "Coverage", href: "/hr/coverage" }, { label: "Recruitment", href: "/hr/recruitment" }, { label: "Vacancies", href: "/hr/vacancies" }] });
   if (maintenance) areas.push({ label: "Maintenance", icon: Wrench, sections: [{ label: "Overview", href: "/maintenance/overview" }, { label: "Issues", href: "/maintenance" }, { label: "Checks", href: "/maintenance/checks" }, { label: "Historical", href: "/maintenance/historical" }] });
-  if (qa === "director" || sections?.includes("team.organisation_chart")) areas.push({ label: "Team", icon: UsersRound, sections: [{ label: "Organisation chart", href: "/team" }] });
+  if (qa === "director" || sections?.some(section => section === "homes.register" || section === "settings.houses" || section === "settings.website")) areas.push({ label: "Homes", icon: House, sections: [{ label: "Homes", href: "/homes" }] });
+  if (qa === "director" || sections?.some(section => section === "messages.enquiries" || section === "messages.feedback")) areas.push({ label: "Messages", icon: Inbox, sections: [{ label: "Enquiries", href: "/messages" }, { label: "Feedback and complaints", href: "/messages/feedback" }] });
+  if (qa === "director" || sections?.includes("team.organisation_chart")) areas.push({ label: "Team", icon: Network, sections: [{ label: "Organisation chart", href: "/team" }] });
   if (areas.length || isAdmin || sections?.includes("links.quick_links")) areas.push({ label: "Links", icon: Link2, sections: [
     { label: "Quick links", href: "/links" },
   ] });
-  if (qa === "director" || sections?.some(section => section === "settings.users_permissions" || section === "settings.houses" || section === "settings.activity_log")) areas.push({ label: "Settings", icon: Settings, sections: [
+  if (qa === "director" || sections?.some(section => section === "settings.users_permissions" || section === "settings.activity_log")) areas.push({ label: "Settings", icon: Settings, sections: [
     { label: "Users & permissions", href: "/config/users" },
-    { label: "Houses", href: "/config/houses" },
     { label: "Activity log", href: "/config/activity-log" },
   ] });
   const context = { role: qa, workbookRole: workbook, finance, hr, isAdmin, canManageEmployees, qaEnabled, maintenance, sections };
@@ -75,7 +75,7 @@ export function WorkspaceNavigation({ name, qaRole, workbookRole, finance, hr, i
   sections?: string[];
 }) {
   const rawPath = usePathname();
-  const path = rawPath === "/maintenance/dashboard" ? "/maintenance/overview" : rawPath.startsWith("/director/reviews") ? rawPath.replace("/director/reviews", "/qa/reviews") : rawPath === "/director/homes" ? "/qa/homes" : rawPath === "/director" ? "/qa" : rawPath.startsWith("/portal") ? "/qa/monthly-reports" : rawPath;
+  const path = rawPath === "/maintenance/dashboard" ? "/maintenance/overview" : rawPath.startsWith("/director/reviews") ? rawPath.replace("/director/reviews", "/qa/reviews") : rawPath === "/director/homes" ? "/homes" : rawPath === "/director" ? "/qa" : rawPath.startsWith("/portal") ? "/qa/monthly-reports" : rawPath;
   const areas = availableAreas(qaRole, workbookRole, finance, hr, isAdmin, Boolean(canManageEmployees), qaEnabled, maintenance, sections);
   // Longest match keeps Finance, HR and detail pages under the right heading.
   const matches = (href: string) => path === href || path.startsWith(href + "/") ||

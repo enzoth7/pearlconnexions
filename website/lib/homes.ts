@@ -13,17 +13,22 @@ export type Home = {
   audience: string;
   overview: string;
   support: string[];
+  /** Placement vacancies published from the dashboard. Hidden when unknown. */
+  vacancies?: number | null;
+  /** ISO date of the last vacancy update (shown as "Updated <month>"). */
+  vacanciesUpdatedOn?: string | null;
 };
 
-// The commissioner guides describe these five settings as supported living
-// for adults. Availability and individual suitability are confirmed at referral.
-// Each home has a name (Sapphire House) and a location (street or neighbourhood).
-// Slugs follow the location; the name is what people see.
+// Five supported living homes for adults and one supported accommodation home
+// for young people aged 16–17. Availability and suitability are confirmed at
+// referral. Locations may name the street and area, never the house number,
+// postcode or full address (Joel and Enzo, 27/11/2026). Slugs follow the house
+// name. This list is the fallback when the dashboard data cannot be loaded.
 export const homes: Home[] = [
   {
-    slug: 'crimsworth',
+    slug: 'sapphire',
     name: 'Sapphire House',
-    location: 'Crimsworth, Vauxhall',
+    location: 'Vauxhall, Lambeth',
     provision: 'supported-living',
     provisionTitle: 'Supported Living',
     provisionHref: '/supported-living',
@@ -37,9 +42,9 @@ export const homes: Home[] = [
     ],
   },
   {
-    slug: 'coulsdon',
+    slug: 'garnet',
     name: 'Garnet House',
-    location: 'Coulsdon, South London',
+    location: 'Coulsdon, Croydon',
     provision: 'supported-living',
     provisionTitle: 'Supported Living',
     provisionHref: '/supported-living',
@@ -53,9 +58,9 @@ export const homes: Home[] = [
     ],
   },
   {
-    slug: 'heathfields',
+    slug: 'ruby',
     name: 'Ruby House',
-    location: 'Heathfields, South Croydon',
+    location: 'South Croydon',
     provision: 'supported-living',
     provisionTitle: 'Supported Living',
     provisionHref: '/supported-living',
@@ -69,9 +74,9 @@ export const homes: Home[] = [
     ],
   },
   {
-    slug: 'milne-park',
+    slug: 'emerald',
     name: 'Emerald House',
-    location: 'New Addington, South London',
+    location: 'New Addington, Croydon',
     provision: 'supported-living',
     provisionTitle: 'Supported Living',
     provisionHref: '/supported-living',
@@ -85,7 +90,7 @@ export const homes: Home[] = [
     ],
   },
   {
-    slug: 'friday-road',
+    slug: 'onyx',
     name: 'Onyx House',
     location: 'Mitcham, Merton',
     provision: 'supported-living',
@@ -100,12 +105,53 @@ export const homes: Home[] = [
       'Support planned around privacy, wellbeing and independence',
     ],
   },
+  {
+    slug: 'hematite',
+    name: 'Hematite House',
+    location: 'Mitcham, Merton',
+    provision: 'supported-accommodation',
+    provisionTitle: 'Supported Accommodation',
+    provisionHref: '/supported-accommodation',
+    audience: 'Young people aged 16–17',
+    overview:
+      'Supported accommodation for young people aged 16 to 17, with staff on hand to help them build the everyday skills they need for adult life.',
+    support: [
+      'Own bedroom and a key worker',
+      'Support with education, training and independent living skills',
+      'An agreed support and transition plan, reviewed regularly',
+    ],
+  },
 ];
+
+/** Old URLs (street-based slugs and earlier names) and where they now live. */
+export const legacyHomeSlugs: Record<string, string> = {
+  crimsworth: 'sapphire',
+  coulsdon: 'garnet',
+  heathfields: 'ruby',
+  'milne-park': 'emerald',
+  'friday-road': 'onyx',
+  'victoria-road': 'hematite',
+};
 
 /** Sentence-case label for the type of home, e.g. "Supported living". */
 export function provisionLabel(home: Home) {
   const title = home.provisionTitle;
   return title.charAt(0) + title.slice(1).toLowerCase();
+}
+
+/** "1 vacancy", "2 vacancies" or "No current vacancies". Null when unknown. */
+export function vacancyLabel(home: Home) {
+  if (home.vacancies == null) return null;
+  if (home.vacancies <= 0) return 'No current vacancies';
+  return home.vacancies === 1 ? '1 vacancy' : `${home.vacancies} vacancies`;
+}
+
+/** "1 December 2026" for the vacancy update date, or null. */
+export function vacanciesUpdatedLabel(home: Home) {
+  if (!home.vacanciesUpdatedOn) return null;
+  const date = new Date(`${home.vacanciesUpdatedOn}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 }
 
 export function homesFor(provision: ProvisionKey) {

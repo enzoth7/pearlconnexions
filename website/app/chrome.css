@@ -10,6 +10,8 @@
   --navy-75: rgb(16 21 102 / 0.75);
   --navy-12: rgb(16 21 102 / 0.12);
   --navy-10: rgb(16 21 102 / 0.1);
+  /* Placement vacancies (Enzo, 27/11/2026): green text, never a pill. */
+  --vacancy-green: #008000;
 }
 
 body.pc-menu-open {

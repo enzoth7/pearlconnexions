@@ -13,12 +13,12 @@ export const serviceNav: NavItem[] = [
   {
     href: '/supported-accommodation',
     label: 'Supported Accommodation',
-    description: 'Information about Victoria Road',
+    description: 'Ages 16–17',
   },
   {
     href: '/childrens-home',
     label: 'Children’s Home',
-    description: 'Planned, subject to Ofsted registration',
+    description: 'Coming soon',
   },
 ];
 

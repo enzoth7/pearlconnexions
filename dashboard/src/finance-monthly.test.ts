@@ -66,3 +66,26 @@ describe("monthly finance summary", () => {
     expect(monthChoices(["2026-09-01", "2026-11-01"], "2026-11-27")).toEqual(["2026-12-01", "2026-11-01", "2026-09-01"]);
   });
 });
+
+describe("months without data", () => {
+  const previousCosts = Array.from({ length: 8 }, (_, index) => ({ id: `p${index}`, period_month: "2026-11-01", home_id: "garnet", section: "Fixed" as const, description: `Cost ${index}`, amount_gbp: 10, recurring: true, notes: "", version: 1 }));
+  const base = { homes: [{ id: "garnet", name: "Garnet House", active: true }], costs: [], previousCosts, payroll: [], invoices: [], budget: 35000 };
+
+  it("raises nothing for a month that has not started", () => {
+    const summary = summariseMonth({ ...base, month: "2026-12-01", today: "2026-11-27" });
+    expect(summary.future).toBe(true);
+    expect(summary.alerts).toEqual([]);
+  });
+
+  it("asks to copy last month's fixed costs instead of listing each one", () => {
+    const alerts = summariseMonth({ ...base, month: "2026-12-01", today: "2026-12-03" }).alerts;
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({ label: "No running costs entered yet", detail: "Copy the 8 fixed costs from the previous month in Expenses, then adjust them" });
+  });
+
+  it("shortens long lists of missing fixed costs", () => {
+    const costs = [{ ...previousCosts[0], id: "now", period_month: "2026-12-01" }];
+    const detail = summariseMonth({ ...base, costs, month: "2026-12-01", today: "2026-12-03" }).alerts.find(alert => alert.label === "Fixed costs missing this month")?.detail;
+    expect(detail).toBe("Cost 1 (Garnet House), Cost 2 (Garnet House), Cost 3 (Garnet House), Cost 4 (Garnet House), Cost 5 (Garnet House) and 2 more");
+  });
+});

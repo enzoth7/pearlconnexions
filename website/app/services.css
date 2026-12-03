@@ -18,6 +18,10 @@
 .pc-homes {
   padding-block: 120px;
 }
+/* Home card section between two content blocks (Supported accommodation). */
+.pc-homes-compact {
+  padding-block: 24px 48px;
+}
 .pc-home-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -44,6 +48,25 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
+}
+/* House name with its placement vacancies on the same line (green text, no pill). */
+.pc-home-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+}
+.pc-home-card-head h3 {
+  margin-top: 0;
+}
+.pc-home-vacancy {
+  flex: none;
+  color: var(--vacancy-green);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .pc-home-card-media {
   position: relative;

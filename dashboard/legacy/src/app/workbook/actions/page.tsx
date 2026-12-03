@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { PageHeader } from "@/components/app-shell";
 import { ActionsTable } from "@/workbook/components/actions-table";
-import { getActions, getManagers, getWorkstreams, requireAuth } from "@/workbook/lib/data";
+import { getActions, getManagers, getSupportChoices, getWorkstreams, requireAuth } from "@/workbook/lib/data";
 import { getManagerColor, getManagerWorkbookTitle } from "@/workbook/lib/manager-colors";
 import { DEADLINE_WINDOW_LABELS, type DeadlineWindow } from "@/workbook/lib/utils";
 
@@ -19,10 +19,11 @@ type ActionsPageProps = {
 
 export default async function ActionsPage({ searchParams }: ActionsPageProps) {
   const { isDirector, isManager, profile, canAddActions, canEditActions, canDeleteActions, canReassignActions, canSignOffActions } = await requireAuth();
-  const [actions, managers, workstreams] = await Promise.all([
+  const [actions, managers, workstreams, supportOptions] = await Promise.all([
     getActions(),
     getManagers(),
     getWorkstreams(),
+    getSupportChoices(),
   ]);
   const rawParams = await searchParams;
   const {
@@ -116,6 +117,7 @@ export default async function ActionsPage({ searchParams }: ActionsPageProps) {
           canEditActions={canEditActions}
           canDeleteActions={canDeleteActions}
           canReassignActions={canReassignActions}
+          supportOptions={supportOptions}
           canSignOffActions={canSignOffActions}
           editableActionIds={editableActionIds}
           canFilterManagers={canFilterManagers}

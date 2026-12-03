@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { Underline } from '@/components/pc';
-import { CtaCard, TintHero } from '@/components/pc-blocks';
+import { TintHero } from '@/components/pc-blocks';
 import {
   HeadedColumns,
-  HeroActions,
   OfstedNote,
   Statement,
   TintSplit,
@@ -12,15 +10,23 @@ import {
 export const metadata: Metadata = {
   title: 'Children’s Home',
   description:
-    'Pearl Connexions is planning a children’s home. Opening is subject to Ofsted registration and this is not a current placement offer.',
+    'Coming soon. Pearl Connexions is preparing a children’s home in South London, which will open once it is registered with Ofsted.',
 };
 
+// Coming soon (Joel, 27/11/2026): the page describes the plans only, with no
+// referral or contact prompts until the home is registered and open.
 export default function ChildrensHomePage() {
   return (
     <main id="content">
       <TintHero
-        title="Children’s home."
-        intro="Pearl Connexions is planning a children’s home. Opening is subject to Ofsted registration, so this is not a current placement offer."
+        title={
+          <>
+            Children’s home.
+            <br />
+            <strong className="pc-coming-soon">Coming soon.</strong>
+          </>
+        }
+        intro="We are preparing a children’s home in South London. It will open once it is registered with Ofsted, and we will share more about the home and its team as that progresses."
         photo={{
           src: '/images/services/ch-hero-table.webp',
           alt: 'Young people playing a board game around a table',
@@ -28,22 +34,13 @@ export default function ChildrensHomePage() {
           height: 1068,
           frame: { w: 480, h: 420 },
         }}
-      >
-        <HeroActions
-          button={{ href: '/contact', label: 'Contact our team' }}
-          link={{ href: '/referrals', label: 'Discuss a current referral' }}
-        />
-      </TintHero>
+      />
 
       <Statement title="A home that is registered before it opens.">
         <p>
           Children’s homes in England must be registered with Ofsted before they
           can care for children. Opening depends on that registration, and we
           will share updates here as it progresses.
-        </p>
-        <p>
-          For current placement discussions, please contact us about the
-          services that are available and their assessed scope.
         </p>
         <OfstedNote>Opening is subject to Ofsted registration.</OfstedNote>
       </Statement>
@@ -86,21 +83,7 @@ export default function ChildrensHomePage() {
         title="Quality from day one."
         paragraphs={[
           'Our quality framework for the children’s home is already written. Each month the home completes an audit, a coordinator reviews it, and leadership agrees actions that are followed up.',
-          'We will share more about the home, its team and its opening as registration progresses.',
         ]}
-        link={{ href: '/about/who-we-are', label: 'How we hold ourselves to account' }}
-      />
-
-      <CtaCard
-        balancedSpacing
-        title={
-          <>
-            Looking for a placement <Underline>now</Underline>?
-          </>
-        }
-        text="While the children’s home is being planned, we can talk about our current services and whether they fit."
-        button={{ href: '/contact', label: 'Contact our team' }}
-        link={{ href: '/referrals', label: 'Discuss a current referral' }}
       />
     </main>
   );

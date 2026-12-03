@@ -4,7 +4,28 @@ import { canOpenSection, type WorkspaceSection } from "@/lib/workspace-sections"
 
 type Route = { section?: WorkspaceSection; alternativeSection?: WorkspaceSection; load: (params: URLSearchParams, id?: string) => Promise<ReactNode>; workbook?: boolean; ownShell?: boolean };
 const query = (params: URLSearchParams) => Object.fromEntries(params.entries());
-const fromPage = async (source: Promise<{ default: (...args: never[]) => ReactNode | Promise<ReactNode> }>, args?: unknown) => (await source).default(args as never);
+/**
+ * After a deploy, a tab opened on the previous version asks for screen files that no
+ * longer match. Reload once to pick up the new version instead of showing an error.
+ */
+export function reloadForNewVersion() {
+  try {
+    const last = Number(sessionStorage.getItem("pearl:version-reload") ?? 0);
+    if (Date.now() - last < 60_000) return false;
+    sessionStorage.setItem("pearl:version-reload", String(Date.now()));
+  } catch { /* storage blocked: still reload once */ }
+  window.location.reload();
+  return true;
+}
+
+const fromPage = async (source: Promise<{ default?: (...args: never[]) => ReactNode | Promise<ReactNode> } | undefined>, args?: unknown) => {
+  const page = await source;
+  if (typeof page?.default !== "function") {
+    if (reloadForNewVersion()) return null;
+    throw new Error("A new version of the dashboard was published. Reload the page to continue.");
+  }
+  return page.default(args as never);
+};
 
 export const routes: Record<string, Route> = {
   "/qa": { section: "qa.overview", load: p => fromPage(import("../legacy/src/app/qa/page"), { searchParams: Promise.resolve(query(p)) }) },
@@ -15,7 +36,6 @@ export const routes: Record<string, Route> = {
   "/qa/follow-up": { section: "qa.follow_up", load: () => fromPage(import("../legacy/src/app/qa/follow-up/page")) },
   "/qa/risks": { section: "qa.risks", load: p => fromPage(import("../legacy/src/app/qa/risks/page"), { searchParams: Promise.resolve(query(p)) }) },
   "/qa/reviews": { section: "qa.reviews", load: () => fromPage(import("../legacy/src/app/qa/reviews/page")) },
-  "/qa/homes": { section: "qa.homes", load: () => fromPage(import("../legacy/src/app/qa/homes/page")) },
   "/qa/monthly-reports/:id": { section: "qa.monthly_reports", alternativeSection: "qa.reviews", load: (_p, id) => fromPage(import("../legacy/src/app/qa/monthly-reports/[id]/page"), { params: Promise.resolve({ id }) }) },
   "/director/reviews/:id": { section: "qa.reviews", load: (p, id) => fromPage(import("../legacy/src/app/(director)/director/reviews/[id]/page"), { params: Promise.resolve({ id }), searchParams: Promise.resolve(query(p)) }) },
   "/portal/submissions/:id": { section: "qa.monthly_reports", load: (_p, id) => fromPage(import("../legacy/src/app/(portal)/portal/submissions/[id]/page"), { params: Promise.resolve({ id }) }) },
@@ -33,10 +53,14 @@ export const routes: Record<string, Route> = {
   "/hr/employees": { section: "hr.employees", load: () => fromPage(import("../legacy/src/app/hr/employees/page")) },
   "/hr/coverage": { section: "hr.coverage", load: () => fromPage(import("../legacy/src/app/hr/coverage/page")) },
   "/hr/recruitment": { section: "hr.recruitment", load: () => fromPage(import("../legacy/src/app/hr/recruitment/page")) },
+  "/hr/vacancies": { section: "hr.vacancies", load: () => fromPage(import("../legacy/src/app/hr/vacancies/page")) },
+  "/homes": { section: "homes.register", load: () => fromPage(import("../legacy/src/app/homes/page")) },
+  "/homes/:id": { section: "homes.register", load: (_p, id) => fromPage(import("../legacy/src/app/homes/[id]/page"), { params: Promise.resolve({ id }) }) },
+  "/messages": { section: "messages.enquiries", load: () => fromPage(import("../legacy/src/app/messages/page")) },
+  "/messages/feedback": { section: "messages.feedback", load: () => fromPage(import("../legacy/src/app/messages/feedback/page")) },
   "/links": { section: "links.quick_links", ownShell: true, load: () => fromPage(import("../legacy/src/app/links/page")) },
   "/config/users": { section: "settings.users_permissions", load: p => fromPage(import("../legacy/src/app/config/users/page"), { searchParams: Promise.resolve(query(p)) }) },
   "/config/permissions": { section: "settings.users_permissions", load: p => fromPage(import("../legacy/src/app/config/permissions/page"), { searchParams: Promise.resolve(query(p)) }) },
-  "/config/houses": { section: "settings.houses", load: () => fromPage(import("../legacy/src/app/config/houses/page")) },
   "/config/activity-log": { section: "settings.activity_log", load: () => fromPage(import("../legacy/src/app/config/activity-log/page")) },
   "/workbook": { section: "workbook.overview", workbook: true, load: p => fromPage(import("../legacy/src/app/workbook/page"), { searchParams: Promise.resolve(query(p)) }) },
   "/workbook/actions": { section: "workbook.actions", workbook: true, load: p => fromPage(import("../legacy/src/app/workbook/actions/page"), { searchParams: Promise.resolve(query(p)) }) },

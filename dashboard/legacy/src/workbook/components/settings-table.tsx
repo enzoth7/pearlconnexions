@@ -340,6 +340,7 @@ const PERMISSION_COLUMNS = [
   { key: "can_add_actions", label: "Add actions" },
   { key: "can_edit_actions", label: "Edit actions" },
   { key: "can_reassign_actions", label: "Reassign actions" },
+  { key: "can_assign_support", label: "Add support managers" },
   { key: "can_sign_off_actions", label: "Sign off actions" },
   { key: "can_delete_actions", label: "Delete actions" },
   { key: "can_manage_employees", label: "Manage employees" },

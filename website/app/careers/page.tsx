@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
-import { Icon, OffsetPhoto } from '@/components/pc';
+import { ArrowLink, Icon, OffsetPhoto } from '@/components/pc';
 import { BrushedEdge } from '@/components/pc-blocks';
 import { withPlaceholders } from '@/components/LegalPage';
 import { hrEmail } from '@/lib/contact';
+import { getJobRoles } from '@/lib/site-data';
+
+// Roles come from HR › Vacancies in the dashboard (refreshed every few minutes).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Careers',
@@ -34,7 +38,12 @@ const working = [
   },
 ];
 
-export default function CareersPage() {
+function closingDate(value: string) {
+  return new Date(`${value}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export default async function CareersPage() {
+  const roles = await getJobRoles();
   return (
     <main id="content">
       <section className="pc-tint-hero pc-careers-hero">
@@ -61,7 +70,7 @@ export default function CareersPage() {
       </section>
 
       <section className="pc-careers-roles" id="roles">
-        <div className="shell pc-careers-roles-grid">
+        <div className={roles.length ? 'shell pc-careers-roles-stack' : 'shell pc-careers-roles-grid'}>
           <div className="pc-careers-roles-head">
             <h2>Current opportunities.</h2>
             <p>
@@ -69,6 +78,52 @@ export default function CareersPage() {
               clear way to apply.
             </p>
           </div>
+          {roles.length ? (
+            <div className="pc-careers-list">
+              {/* Roles from HR › Vacancies (Figma 18 · Careers, 27/11/2026). On phones each row stacks. */}
+              <table className="pc-roles-table">
+                <caption className="sr-only">Open roles at Pearl Connexions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Role</th>
+                    <th scope="col">Hours</th>
+                    <th scope="col">Salary</th>
+                    <th scope="col">Closes</th>
+                    <th scope="col">Apply</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {roles.map((role) => (
+                    <tr key={role.id}>
+                      <th scope="row" className="pc-roles-role">
+                        <strong>{role.title}</strong>
+                        {role.summary ? <small>{role.summary}</small> : null}
+                        {role.location ? <small className="pc-roles-location">{role.location}</small> : null}
+                      </th>
+                      <td data-label="Hours">{role.hours || 'To be confirmed'}</td>
+                      <td data-label="Salary">{role.salary || 'To be confirmed'}</td>
+                      <td data-label="Closes">{role.closingOn ? closingDate(role.closingOn) : 'Open'}</td>
+                      <td className="pc-roles-links">
+                        {role.jobDescription ? (
+                          <ArrowLink href={role.jobDescription.url}>Job description</ArrowLink>
+                        ) : null}
+                        <ArrowLink href={`/careers/apply?role=${role.id}`}>Apply online</ArrowLink>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="pc-careers-how">
+                Read the job description, then apply online. You can attach your
+                CV to the form.
+              </p>
+              <small className="pc-careers-privacy">
+                {withPlaceholders(
+                  'We use your details only to consider you for a role. [Applicant privacy notice to confirm.]',
+                )}
+              </small>
+            </div>
+          ) : (
           <div className="pc-careers-empty">
             <h3>No current vacancies</h3>
             <p>
@@ -89,6 +144,7 @@ export default function CareersPage() {
               )}
             </small>
           </div>
+          )}
         </div>
       </section>
 

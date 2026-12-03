@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { HomeCard } from '@/components/HomeCard';
 import { Circled } from '@/components/pc';
 import { CtaCard, TintHero } from '@/components/pc-blocks';
 import {
@@ -7,19 +8,22 @@ import {
   Statement,
   TintSplit,
 } from '@/components/service-blocks';
+import { getHomesFor } from '@/lib/site-data';
 
 export const metadata: Metadata = {
   title: 'Supported Accommodation',
   description:
-    'Information about the proposed supported accommodation arrangement at Victoria Road. This is not a current placement offer.',
+    'Supported accommodation for young people aged 16–17 at Hematite House, with staff on hand to help them prepare for adult life.',
 };
 
-export default function SupportedAccommodationPage() {
+// Hematite House (Victoria Road) is confirmed and operating (Joel, 27/11/2026).
+export default async function SupportedAccommodationPage() {
+  const saHomes = await getHomesFor('supported-accommodation');
   return (
     <main id="content">
       <TintHero
         title="Supported accommodation."
-        intro="Victoria Road is being considered through an arrangement with GNK Care Services. It is not a current placement offer."
+        intro="Hematite House offers supported accommodation for young people aged 16 to 17, with staff on hand to help them prepare for adult life."
         photo={{
           src: '/images/services/sa-hero-own-room.webp',
           alt: 'A young person writing in a notebook on their bed',
@@ -29,47 +33,62 @@ export default function SupportedAccommodationPage() {
         }}
       >
         <HeroActions
-          button={{ href: '/contact', label: 'Ask about future provision' }}
-          link={{ href: '/supported-living', label: 'Explore supported living' }}
+          button={{ href: '/referrals', label: 'Discuss a referral' }}
+          link={{ href: '/homes/hematite', label: 'See Hematite House' }}
         />
       </TintHero>
 
-      <Statement title="Planned carefully, before anything is offered.">
+      <Statement title="A stable base at 16 and 17.">
         <p>
           Supported accommodation for looked after children and care leavers aged
-          16–17 has a separate Ofsted framework. The age range and service scope
-          for Victoria Road have not yet been confirmed.
+          16–17 is regulated by Ofsted. At Hematite House each young person has
+          their own room, a key worker and a plan for what comes next.
         </p>
         <p>
-          Until then, we are happy to talk with local authorities about future
-          needs and what this provision could look like.
+          We work with local authorities to agree the right support before a
+          young person moves in.
         </p>
       </Statement>
 
+      <section className="pc-homes pc-homes-compact" aria-labelledby="sa-home-heading">
+        <div className="shell">
+          <h2 className="pc-h2" id="sa-home-heading">Our home.</h2>
+          <p className="pc-team-intro">
+            Hematite House is our supported accommodation home for young people
+            aged 16–17.
+          </p>
+          <div className="pc-home-cards pc-home-cards-3">
+            {saHomes.map((home) => (
+              <HomeCard home={home} key={home.slug} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       <HeadedColumns
-        title="What needs to be in place."
-        subtitle="Three things have to be settled before Victoria Road could take a referral."
+        title="How a placement starts."
+        subtitle="Every placement starts with a conversation and a clear plan."
         items={[
           {
             icon: 'doc',
             w: 34,
             h: 40,
-            title: 'Service arrangements',
-            text: 'The operating agreement, property inclusion and registered provider responsibilities must be settled.',
+            title: 'Referral and assessment',
+            text: 'We meet the young person and their social worker to understand their needs, risks and goals.',
           },
           {
             icon: 'checklist',
             w: 40,
             h: 40,
-            title: 'Admission scope',
-            text: 'Age range, suitability criteria, staffing and admission readiness must be confirmed before a placement is considered.',
+            title: 'Matching',
+            text: 'We check that Hematite House is the right fit for the young person and for the young people already living there.',
           },
           {
             icon: 'navigation',
             w: 40,
             h: 40,
-            title: 'Individual transition',
-            text: 'Any future offer would follow assessment, compatibility checks and an agreed support and transition plan.',
+            title: 'Moving in',
+            text: 'Moving in follows an agreed support and transition plan, reviewed regularly with the young person.',
             link: { href: '/referrals', label: 'Read the referral process' },
           },
         ]}
@@ -85,7 +104,7 @@ export default function SupportedAccommodationPage() {
         }}
         title="Building on what we already do."
         paragraphs={[
-          'Our supported living homes already help young adults with education, life skills and preparing for adulthood. Any future supported accommodation would build on the same approach.',
+          'Our supported living homes already help young adults with education, life skills and preparing for adulthood. Hematite House brings the same approach to younger people.',
           'For 16 and 17 year olds, that means stability, a trusted adult and a clear plan for what comes next.',
         ]}
         link={{ href: '/supported-living', label: 'Explore supported living' }}
@@ -98,8 +117,8 @@ export default function SupportedAccommodationPage() {
             Planning for a young person aged <Circled>16–17</Circled>?
           </>
         }
-        text="Tell us what you are looking for. We will be clear about what we can and cannot offer today."
-        button={{ href: '/contact', label: 'Ask about future provision' }}
+        text="Tell us about the young person and we will confirm whether Hematite House could be a good match."
+        button={{ href: '/referrals', label: 'Discuss a referral' }}
         link={{ href: '/contact', label: 'Contact us' }}
       />
     </main>

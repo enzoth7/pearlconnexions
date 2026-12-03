@@ -72,7 +72,7 @@ export function TintSplit({
   photo: { src: string; alt: string; width: number; height: number; unoptimized?: boolean };
   title: ReactNode;
   paragraphs: ReactNode[];
-  link: { href: string; label: string };
+  link?: { href: string; label: string };
 }) {
   return (
     <section className="pc-split pc-tint">
@@ -93,7 +93,7 @@ export function TintSplit({
               {text}
             </p>
           ))}
-          <ArrowLink href={link.href}>{link.label}</ArrowLink>
+          {link ? <ArrowLink href={link.href}>{link.label}</ArrowLink> : null}
         </div>
       </div>
     </section>

@@ -10,7 +10,7 @@ export function loadCases(kind: CaseKind, section?: WorkspaceSection) {
     const { context } = await requireGovernance(kind === "maintenance" ? "maintenance" : "qa", section ?? (kind === "maintenance" ? "maintenance.issues" : `qa.${kind}` as WorkspaceSection));
     const [homes, records, people, risks] = await Promise.all([
       supabase.from("qa_homes").select("*").eq("active", true).order("name"),
-      supabase.from("qa_records").select("*,actions:qa_record_actions(*),reviews:qa_risk_reviews(*),history:qa_record_history(*)").eq("kind", kind).order("created_at", { ascending: false }),
+      supabase.from("qa_records").select(`*,actions:qa_record_actions(*),reviews:qa_risk_reviews(*),history:qa_record_history(*)${kind === "maintenance" ? ",escalations:maintenance_escalations(*)" : ""}` as "*,actions:qa_record_actions(*),reviews:qa_risk_reviews(*),history:qa_record_history(*)").eq("kind", kind).order("created_at", { ascending: false }),
       kind === "maintenance" ? Promise.resolve({ data: [], error: null }) : supabase.from("qa_people").select("*").order("code"),
       kind === "incidents" ? supabase.from("qa_records").select("id,title,home_id,data,is_draft").eq("kind", "risks").eq("is_draft", false) : Promise.resolve({ data: [], error: null }),
     ]);

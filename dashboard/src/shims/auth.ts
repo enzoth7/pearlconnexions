@@ -148,7 +148,7 @@ export async function requireWorkspaceAdmin() {
 export async function requireSettingsAccess() {
   const context = await getAccessContext();
   if (!context) redirect("/login");
-  if (!canOpenSection(context, "settings.users_permissions") && !canOpenSection(context, "settings.houses") && !canOpenSection(context, "settings.activity_log")) redirect(firstWorkspacePath(context));
+  if (!canOpenSection(context, "settings.users_permissions") && !canOpenSection(context, "settings.activity_log")) redirect(firstWorkspacePath(context));
   return { context, supabase: await createClient() };
 }
 

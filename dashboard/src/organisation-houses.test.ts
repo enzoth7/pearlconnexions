@@ -25,20 +25,21 @@ describe("organisation chart", () => {
     expect(areas.some(area => area.id === "other")).toBe(false);
   });
 
-  it("builds Supported Living as Zulaikha, Houses, Renee, with Business Development also leading to Renee", () => {
+  it("puts the house leads under Zulaikha, next to Renee, with Business Development also leading to Renee", () => {
     const { root, extra } = chartTree(people, homes);
     expect(root.children.map(area => area.label)).toEqual(["Children’s Home", "Supported Living", "Business Development", "Supported Accommodation", "Finance", "HR"]);
     const living = root.children[1];
-    expect(living.children.map(node => node.label)).toEqual(["Zulaikha Halim", "Houses", "Renee Minott"]);
-    expect(living.children[1].children.map(node => [node.detail, node.label])).toEqual([["Garnet House", "Chris Frimpong"]]);
+    expect(living.children.map(node => node.label)).toEqual(["Zulaikha Halim", "Renee Minott"]);
+    expect(living.children[0].children.map(node => node.label)).toEqual(["Houses"]);
+    expect(living.children[0].children[0].children.map(node => [node.detail, node.label])).toEqual([["Garnet House", "Chris Frimpong"]]);
     expect(extra).toEqual([{ from: "area-business-development", to: "person-renee-minott" }]);
   });
 
   it("does not repeat the area name on cards", () => {
     const { root } = chartTree(people, homes);
     expect(root.children[0].children[0]).toMatchObject({ label: "Mike Wright", detail: undefined });
-    expect(root.children[1].children[0]).toMatchObject({ label: "Zulaikha Halim", detail: undefined });
-    expect(root.children[1].children[2]).toMatchObject({ label: "Renee Minott", detail: "Business Development" });
+    expect(root.children[1].children[0]).toMatchObject({ label: "Zulaikha Halim", detail: "Registered Manager" });
+    expect(root.children[1].children[1]).toMatchObject({ label: "Renee Minott", detail: "Business Development" });
   });
 
   it("lays out every node without overlaps and draws the shared line as secondary", () => {

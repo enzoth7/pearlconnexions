@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { collectExpenses, emailConfigured, expenseEmail, markSent, sendEmail } from "./expense-mail.mjs";
+import { maintenanceEmail, maintenanceRecipient } from "./maintenance-mail.mjs";
 import { buildInvoicePdf, invoiceFileName, ukDate } from "./invoice-pdf.mjs";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -255,7 +256,36 @@ async function sendInvoices(actor, fields, origin) {
   return success(`${sent} ${sent === 1 ? "invoice" : "invoices"} sent.${skipped.length ? ` Not sent: ${skipped.join(", ")}.` : ""}`);
 }
 
-const operations = { "create-manager": createManager, "update-manager": updateManager, "delete-manager": deleteManager, "save-qa-account": saveQaAccount, "invite-member": inviteMember, "send-expense": sendExpense, "send-invoices": sendInvoices };
+// Emails admin once per new issue and once per escalation. The rows are read with the user's
+// own permissions, so nobody can send a notice about an issue they cannot see.
+async function notifyMaintenance(actor, fields, origin) {
+  const input = z.object({ record_id: id, escalation_id: id.optional() }).safeParse(fields);
+  if (!input.success) return fail("Invalid request.");
+  const db = userClient(actor.token);
+  const { data: record } = await db.from("qa_records").select("id,reference,home_id,title,occurred_on,status,is_draft,created_at,data").eq("id", input.data.record_id).eq("kind", "maintenance").maybeSingle();
+  if (!record || record.is_draft) return fail("Issue not found.");
+  let escalation = null;
+  if (input.data.escalation_id) {
+    const result = await db.from("maintenance_escalations").select("id,escalated_by_name").eq("id", input.data.escalation_id).eq("record_id", record.id).is("resolved_at", null).maybeSingle();
+    if (!result.data) return fail("Escalation not found.");
+    escalation = result.data;
+  }
+  if (!emailConfigured()) return { ok: false, notConfigured: true, message: "Email sending is not set up yet." };
+  const to = maintenanceRecipient(Boolean(escalation));
+  // Reserving the notice first keeps a double click from sending it twice.
+  const notice = await admin.from("maintenance_notices").insert({ record_id: record.id, escalation_id: escalation?.id ?? null, sent_to: to }).select("id").single();
+  if (notice.error) return notice.error.code === "23505" ? success("Admin was already emailed.") : fail("The email could not be recorded.");
+  const { data: home } = await admin.from("qa_homes").select("name").eq("id", record.home_id).maybeSingle();
+  try {
+    await sendEmail({ to, ...maintenanceEmail({ record, homeName: home?.name ?? "Home", escalation, link: `${origin}/maintenance` }) });
+  } catch (error) {
+    await admin.from("maintenance_notices").delete().eq("id", notice.data.id);
+    throw error;
+  }
+  return success("Admin has been emailed.");
+}
+
+const operations = { "create-manager": createManager, "update-manager": updateManager, "delete-manager": deleteManager, "save-qa-account": saveQaAccount, "invite-member": inviteMember, "send-expense": sendExpense, "send-invoices": sendInvoices, "notify-maintenance": notifyMaintenance };
 
 async function parseInput(request) {
   const declaredLength = Number(request.headers["content-length"] || 0);

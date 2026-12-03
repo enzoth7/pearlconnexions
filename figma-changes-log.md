@@ -73,3 +73,59 @@ Código: `website/app/homes/[slug]/page.tsx`, datos en `website/lib/home-guides.
 
 - Desktop: `265:496` (Menu · Our services dropdown) — frame nuevo.
 - Mobile: `267:182` (Menu · mobile (open state) · with All services) — frame nuevo; el original `143:112` quedó intacto.
+
+## 7. Reunión del 27/11: privacidad de las casas, Hematite, Children's Home, Careers
+
+Pedido de Joel en la reunión del 27/11 (ver HISTORIAL). Cada cambio se hizo en el frame desktop y en el mobile.
+
+| Frame (desktop / mobile) | Cambio |
+|---|---|
+| 08 · Sapphire House `12:2` / `31:835` | La foto grande con la calle y la puerta pasa a ser el living. La miniatura del living pasa al patio trasero (foto real de Pearl). El área pasa a "Vauxhall, Lambeth", sin "Crimsworth". Desaparecen los textos de dirección exacta. "Home guide" con descarga pasa a "Home handbook · Handbooks are available on request" con link "Request the handbook". Fila "Vacancies" (pill) y "Vacancies updated 1 December 2026". URL `/homes/sapphire`. |
+| 09 · Garnet House `11:2` / `31:953` | El área pasa a "Coulsdon, Croydon". Mismos cambios de copy, handbook y vacantes. La foto de la high street se queda porque no muestra la casa. URL `/homes/garnet`. |
+| 10 · Ruby House `14:2` / `31:1071` | Sale "House front". Sale "Heathfields" del área y del texto. Mismos cambios de copy, handbook y vacantes. URL `/homes/ruby`. |
+| 11 · Emerald House `13:2` / `31:1189` | Sale la foto del frente (era foto de tarjeta y de galería); el lounge pasa a foto principal. Se agrega el bloque Home handbook, que no tenía. URL `/homes/emerald`. |
+| 15 · Onyx House `181:100` / `181:367` | Sale "House front". Mismos cambios de copy, handbook y vacantes. URL `/homes/onyx`. |
+| **21 · Hematite House** `299:347` / `299:642` (nuevos) | Ficha nueva: Supported Accommodation, 16 a 17 años, Ofsted, fotos de stock (Pexels) marcadas como ilustrativas, área `[Area to confirm]` y mapa vacío. |
+| 16 · Our homes `181:721` / `181:1013` | Tarjeta de Hematite (`299:295` / `299:321`). Pills de vacantes sobre las fotos. Intro "Five supported living homes and one supported accommodation home…". La nota de dirección exacta pasa a "Vacancies are updated every month". |
+| 06 · Supported Accommodation `9:2` / `31:677` | Pasa de "being considered… not a current placement offer" a servicio activo. Sección nueva "Our home." con la tarjeta de Hematite (`299:919` / `299:970`). "How a placement starts" con tres pasos. CTAs "Discuss a referral". |
+| 07 · Children's Home `10:2` / `31:762` | Título "Children's home. Coming soon." con "Coming soon" en celeste. Salen los botones del hero, el link de Quality, el CTA final y el párrafo de placement actual. |
+| 20 · Our services `264:182` / `265:190` | Supported Accommodation: "…aged 16–17, at Hematite House". Children's Home lleva "Coming soon" en el texto y un pill sobre la foto. |
+| 01 · Home `93:9` / `31:2` | Dato "6 homes across South London, for young people and adults". Pill "Coming soon" en la tarjeta de Children's Home. |
+| 18 · Careers `191:686` / `191:947` | Lista de roles (Support Worker, Senior Support Worker, Therapist) con el componente "Job card" `191:1193`, que ahora tiene dos links: "Job description (PDF)" y "Application form". El empty state queda oculto como variante. |
+| 19 · Feedback and complaints `212:164` / `212:376` | Las quejas van a `hr@pearlconnexions.com`. |
+| Menús `265:496`, `267:182`, `143:112` | "Victoria Road · information" pasa a "Hematite House · ages 16–17". |
+
+Código: `website/lib/homes.ts`, `home-details.ts`, `site-data.ts`, `components/HomeCard.tsx`, `HomeGallery.tsx`, `app/homes/**`, `childrens-home`, `supported-accommodation`, `supported-living`, `services`, `careers`, `page.tsx`, `lib/navigation.ts`, `lib/contact.ts`.
+
+## 8. Careers: roles en tabla (27/11, pedido de Enzo)
+
+Las tarjetas sueltas pasan a ser una tabla dentro de un solo cuadro, para comparar los roles de un vistazo.
+
+| Frame | Cambio |
+|---|---|
+| 18 · Careers desktop `191:686` | "Current opportunities." pasa arriba y la tabla ocupa todo el ancho (`307:273`, sección `191:898` ahora vertical). Columnas: Role (título y descripción), Hours, Salary, Closes y Documents (Job description y Application form). La banda del encabezado es azul `#101566` con texto blanco; el cuerpo es blanco con separadores neutros y el cuadro tiene esquinas de 20 px. |
+| 18 · Careers mobile `191:947` | El mismo cuadro (`307:365`) con encabezado "Open roles". Cada rol apila título, descripción, las filas Hours / Salary / Closes como etiqueta y valor, y los dos links. |
+| Componentes nuevos | `Role row` (`307:254`) y `Role row · mobile` (`307:343`), con propiedades de texto Title, Description, Hours, Salary y Closes. El componente viejo "Job card" `191:1193` queda sin uso. |
+
+## 9. Careers: solicitud online (27/11, pedido de Enzo)
+
+La application form ya no se descarga: se completa en la web y el CV se adjunta de forma opcional.
+
+| Frame | Cambio |
+|---|---|
+| **18b · Apply for a role** desktop `309:299` (nuevo) | URL `/careers/apply?role=…`. Encabezado celeste con "Back to current opportunities", "Apply for Support Worker" y una intro. A la izquierda, resumen fijo del puesto: descripción, Location, Hours, Salary, Closes y link a la job description. A la derecha, el formulario en panel celeste con el componente "Form field": About you (nombre, email, teléfono y zona, sin dirección); The role (puesto, horario y desde cuándo); Right to work and checks (derecho a trabajar, DBS Update Service y licencia de conducir); Your experience (experiencia, formación y por qué Pearl); Your CV (opcional, PDF o Word de hasta 10 MB); consentimiento con el aviso de privacidad y el botón "Send application". |
+| **18b · Apply for a role** mobile `309:589` (nuevo) | Lo mismo en una sola columna: el resumen arriba y los campos apilados. |
+| **18b · Apply · application sent** `309:865` (nuevo) | Mensaje que reemplaza al formulario después de enviar: "Thank you, Sam. Your application is in." y el plazo de respuesta de HR. |
+| 18 · Careers (tabla de roles) | La columna "Documents" pasa a "Apply", con "Job description" y "Apply online" (componentes `Role row` y `Role row · mobile`). La nota de abajo dice "Read the job description, then apply online. You can attach your CV to the form." |
+
+No se piden datos sensibles: ni dirección completa, ni número de National Insurance, ni antecedentes. El DBS y las referencias se gestionan después, si la solicitud avanza.
+
+## 10. Sin pills (27/11, pedido de Enzo)
+
+Enzo rediseñó las vacantes de Our homes: texto verde `#008000`, DM Sans SemiBold, en la misma línea que el nombre de la casa. Ese criterio se aplicó al resto del archivo:
+
+- **Fichas de casas** (Sapphire, Garnet, Ruby, Emerald, Onyx y Hematite): en el recuadro "Ask about this home" el valor de Vacancies es texto, verde si hay vacantes y azul atenuado si no.
+- **Our homes mobile y Supported Accommodation:** las vacantes salen de la foto y quedan en verde junto al nombre.
+- **"Coming soon":** en las tarjetas de Home pasa a ser texto blanco sobre la foto. En Our services se quitó la pill, porque la descripción ya empieza con "Coming soon".
+
+Código: `--vacancy-green` en `chrome.css`, `.pc-home-card-head` y `.pc-home-vacancy` en `services.css`, y `.pc-vacancy-value` en `homes.css`.

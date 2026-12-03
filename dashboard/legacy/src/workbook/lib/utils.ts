@@ -180,6 +180,7 @@ export type Manager = {
   can_edit_actions?: boolean;
   can_delete_actions?: boolean;
   can_reassign_actions?: boolean;
+  can_assign_support?: boolean;
   can_sign_off_actions?: boolean;
   can_manage_logins?: boolean;
 };

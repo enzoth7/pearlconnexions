@@ -270,7 +270,9 @@
 .pc-service-card {
   position: relative;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
   height: 560px;
   padding: 32px;
   overflow: hidden;
@@ -295,6 +297,14 @@
 }
 .pc-service-card:focus-visible {
   outline-offset: 4px;
+}
+/* "Coming soon" line above a service card title: plain white text, no pill. */
+.pc-service-card-badge {
+  position: relative;
+  margin-bottom: 8px;
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 600;
 }
 .pc-service-card-title {
   max-width: 310px;

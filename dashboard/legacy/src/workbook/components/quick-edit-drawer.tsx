@@ -4,6 +4,7 @@ import { useEffect, useState, useActionState } from "react";
 import { X, Trash2 } from "lucide-react";
 import { updateAction, deleteAction, type FormState } from "@/workbook/actions";
 import type { ActionRecord, Manager, Workstream } from "@/workbook/lib/utils";
+import { SupportManagerSelect, type SupportOption } from "@/workbook/components/support-manager-select";
 import { ManagerMultiSelect } from "@/workbook/components/manager-multi-select";
 
 const initial: FormState = {};
@@ -11,14 +12,14 @@ const initial: FormState = {};
 function Result({ state }: { state: FormState }) {
   if (!state.message) return null;
   return (
-    <p
+    <div
       aria-live="polite"
       className={`rounded-lg p-3 text-sm font-semibold ${
         state.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
       }`}
     >
       {state.message}
-    </p>
+    </div>
   );
 }
 
@@ -29,6 +30,7 @@ export function QuickEditDrawer({
   isOpen,
   canDeleteAction,
   canReassignAction,
+  supportOptions,
   canSignOffAction,
   onClose,
 }: {
@@ -38,12 +40,13 @@ export function QuickEditDrawer({
   isOpen: boolean;
   canDeleteAction: boolean;
   canReassignAction: boolean;
+  supportOptions: SupportOption[];
   canSignOffAction: boolean;
   onClose: () => void;
 }) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && isOpen) {
+      if (e.key === "Escape" && isOpen && !e.defaultPrevented) {
         onClose();
       }
     }
@@ -70,9 +73,9 @@ export function QuickEditDrawer({
           <div>
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
-                <span className="font-mono text-xs font-bold text-[#007A91]">
+                <small className="font-mono text-xs font-bold text-[#007A91]">
                   {action.reference}
-                </span>
+                </small>
                 <h2 id="quick-edit-title" className="text-lg font-bold text-slate-900">
                   Quick edit action
                 </h2>
@@ -94,6 +97,7 @@ export function QuickEditDrawer({
               managers={managers}
               canDeleteAction={canDeleteAction}
               canReassignAction={canReassignAction}
+              supportOptions={supportOptions}
               canSignOffAction={canSignOffAction}
               onClose={onClose}
             />
@@ -110,6 +114,7 @@ function QuickEditForm({
   managers,
   canDeleteAction,
   canReassignAction,
+  supportOptions,
   canSignOffAction,
   onClose,
 }: {
@@ -118,6 +123,7 @@ function QuickEditForm({
   managers: Manager[];
   canDeleteAction: boolean;
   canReassignAction: boolean;
+  supportOptions: SupportOption[];
   canSignOffAction: boolean;
   onClose: () => void;
 }) {
@@ -193,31 +199,16 @@ function QuickEditForm({
           id="quick-owners"
         />
 
-        <div>
-          <label className="label" htmlFor="quick-support">
-            Support Manager
-          </label>
-          <select
-            className="field"
-            id="quick-support"
-            name="support_manager_id"
-            defaultValue={currentSupport?.manager.id || ""}
-          >
-            <option value="">None</option>
-            {managers.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SupportManagerSelect id="quick-support" options={supportOptions} current={currentSupport?.manager} />
       </div> : (
-        <div>
-          <p className="label">Ownership &amp; support</p>
-          <p className="text-sm text-slate-600">
-            {currentOwners.map((item) => item.manager.name).join(", ") || "Unassigned"}
-            {currentSupport ? ` · Support: ${currentSupport.manager.name}` : ""}
-          </p>
+        <div className="space-y-3">
+          <div>
+            <strong className="label">Lead managers</strong>
+            <div className="text-sm text-slate-600">{currentOwners.map((item) => item.manager.name).join(", ") || "Unassigned"}</div>
+          </div>
+          {supportOptions.length > 0
+            ? <SupportManagerSelect id="quick-support" options={supportOptions} current={currentSupport?.manager} />
+            : currentSupport && <div className="text-sm text-slate-600">Support: {currentSupport.manager.name}</div>}
         </div>
       )}
 
@@ -313,7 +304,7 @@ function QuickEditForm({
             <Trash2 size={14} />
             {isDeleting ? "Deleting…" : "Delete"}
           </button>
-        ) : <span />}
+        ) : <div />}
 
         <div className="flex items-center gap-3">
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={isDeleting}>

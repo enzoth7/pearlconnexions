@@ -12,7 +12,19 @@ Fuentes: Gmail de enzothome1 (hilos «quality assurance dashboard», «Web tools
 
 ## Noviembre 2026
 
-- **27/11 (próxima).** Reunión con Joel y Renee: primero la web, después el QA Dashboard.
+- **28/11 (noche).** Enzo pide lo que faltaba del dashboard de la reunión del 27/11: fotos antes/después, mail a admin y escalamiento en Mantenimiento; permiso para agregar support managers; house leads bajo Zulaikha en el organigrama. Hecho en código y en la base (migraciones `20261128180000` y `20261128190000`).
+- **28/11.** Con OK de Enzo se borran los cuatro handbooks del bucket `house-guides`. Enzo pide que contacto y feedback se guarden en el dashboard (área Messages, migración `20261128120000_website_messages.sql`, aplicada ese día) y que el desplegable Our services quede como en Figma («Ages 16–17», «Coming soon»).
+- **27/11 (noche).** Enzo pide que la application form se complete online, con CV opcional, y que no se usen pills (las vacantes van en verde junto al nombre). Se hace en Figma y en código: tabla de roles, pantalla Apply, solicitudes en HR › Recruitment (migración `20261127170000_online_job_applications.sql`). La job description sigue siendo un PDF.
+- **27/11 (tarde).** Enzo hace en Figma y en código los cambios de la web pedidos en la reunión: casas sin frentes ni direcciones, handbooks a pedido, Hematite como sexta casa, Children's Home «coming soon» y quejas a HR. Detalle de frames en `figma-changes-log.md` §7. En el dashboard arma Settings › Website homes y HR › Vacancies para que Pearl gestione casas, vacantes y roles; las migraciones se aplican esa tarde. La zona de Hematite (Mitcham, Merton) sale del código postal CR4 de la base.
+- **27/11. [Decisión]** Reunión con Joel y Renee: web y después QA Dashboard ([notas](#reunion-2026-11-27)).
+  - **La web se aprueba para salir en vivo** cuando se saquen los handbooks, las fotos con puerta de entrada y las direcciones completas (GDPR).
+  - Casas: solo nombre en la tarjeta y la zona al hacer clic, nunca la dirección. Children's Home pasa a «coming soon», sin referrals ni contacto.
+  - Ruteo de contacto aprobado: placements → operations, general → admin, HR → HR, finance → finance (incluye a Ruben). Feedback y complaints → HR.
+  - Careers se alimentará de una pestaña nueva de HR en el dashboard. Vacantes por casa con fecha de «last updated».
+  - QA: prueba en diciembre con **un único reporte mensual** que completan los deputies; lo aprueba Zulaikha y Renee solo revisa lo marcado. Uso pleno en enero.
+  - Mantenimiento: fotos antes/después, categorías con «Other», número de referencia, mail a admin y flujo aceptar → asignar → cerrar. Se pidió escalamiento.
+  - Permisos: logins separados para deputies (QA, workbook y mantenimiento, acceso completo al principio) y poder asignar acciones a otros managers.
+  - Próximo paso: Joel repasa las preguntas del reporte con Renee, reunión el viernes 04/12 y salida el lunes 07/12.
 - **26/11.** Commit en el dashboard con las tareas recurrentes mensuales, los adjuntos, el envío de gastos al neighbourhood controller y los badges CQC/Ofsted.
 - **25/11.** Joel le reenvía a Renee la invitación del viernes: «this Friday we will review the website and go through the QA dashboard».
 - **24/11.** Enzo confirma que para el viernes tendrá los cambios de los mails del 23/11 y de la semana anterior, más los puntos de la última reunión. Joel responde «Sounds great» (25/11).
@@ -109,6 +121,10 @@ Fuentes: Gmail de enzothome1 (hilos «quality assurance dashboard», «Web tools
 
 Texto completo de las notas, mails y propuestas que antes eran archivos `.md` sueltos. Se conserva tal cual para consulta (solo se ajustaron los niveles de título). Los Excel, PDF, imágenes y HTML de cada etapa siguen en su carpeta.
 
+**Noviembre 2026 · salida de la web y prueba de QA**
+
+- [Notas de la reunión del 27/11 (web, QA, mantenimiento y permisos)](#reunion-2026-11-27) · 27/11/2026
+
 **Septiembre 2026 · inicio de la web**
 
 - [Relevamiento de cambios pedidos por Joel (logo, manifiesto, Canva, provisiones)](#cambios-requeridos-joel) · 16/09/2026
@@ -136,6 +152,80 @@ Texto completo de las notas, mails y propuestas que antes eran archivos `.md` su
 - [Ejemplo de base de datos](#database-example) · 21/05/2026
 - [Categorías de QA](#qa-categories) · 21/05/2026
 - [Chat de Fiverr con Joel](#charla-fiverr) · ≈05–21/05/2026
+
+### Noviembre 2026 · salida de la web y prueba de QA
+
+<a id="reunion-2026-11-27"></a>
+
+#### Notas de la reunión del 27/11 (web, QA, mantenimiento y permisos)
+
+Resumen automático de la reunión con Joel y Renee, pegado tal cual. En «Next Steps» el resumen pone «(Joel)» en todas las tareas, pero la mayoría son de desarrollo y le tocan a Enzo; el reparto está en ESTADO-ACTUAL. «Care Connections» es casi seguro CQC, «Zuleika» es Zulaikha Halim y «Reuben» es Ruben Purmah.
+
+Website approved to go live once handbooks, front-door photos and full addresses are removed; quality assurance dashboard trials monthly reporting in December ahead of January rollout, pending permission fixes.
+
+##### Website Content and Privacy
+
+* Stock photos are acceptable; staff photos would need consent.
+* Exterior photos showing front doors (Emerald, Sapphire, Moon Park) could let people locate homes via Google; only interior photos should be used or images cropped.
+* Houses should show only the house name, with the area shown on click, never the full address.
+* Downloadable handbooks contain full addresses and photos, so they come off the site due to GDPR; key info already copied onto pages can stay.
+* Footer shows Care Connections, Gov.uk and NHS logos; whether permission is needed for the Gov.uk and NHS logos was raised but not resolved.
+* House pages show neighbourhood, gender and age; this was confirmed as sufficient.
+* Supported accommodation details (Hematite, Victoria Road, ages 16 to 17) confirmed correct.
+* Children's home page currently implies operation; it should only say coming soon and describe plans, with no referral or contact prompts.
+
+##### Contacts, Forms and Careers
+
+* Contact routing approved: placements to operations, general to admin, HR to HR, finance to finance; finance inbox also covers Reuben.
+* Contact form and Make a Referral section accepted as is.
+* Careers section would be fed from a new HR dashboard tab, so vacancies added on the dashboard appear automatically on the website.
+* Careers should list job roles (support worker, senior support worker, therapist) with downloadable job descriptions and application forms.
+* Placement vacancies could show per house (e.g. "Two vacancies available") with a monthly "last updated" date, possibly as an eye-catching floating element.
+
+##### Quality Assurance Dashboard Trial
+
+* Workbook is complete and tested; QA dashboard still holds demo data and should be tested in December before full use in January.
+* Trial sites debated: busy homes expose more issues, quiet ones suit timeliness checks; suggestion to compare one busy and one slow home, with Hematite possibly added.
+   * Homes named: Sapphire, Onyx, Hematite, Garnet
+* Tasks run at different frequencies (daily logs, weekly reports, health and safety checks 2 to 3 times a week), but a single monthly report will be tried first.
+* Deputies would complete the monthly checklist (occupancy, people and support, safety and property) by a set deadline.
+* Renee lacks the context to approve or deny reports; she would only review if something is flagged.
+
+##### Maintenance Logging
+
+* Each house should log maintenance issues as they arise, with before and after photos to evidence timely outcomes for inspection.
+* Categories include house, plumbing, furniture, building, electrical, plus Other with a description to surface unforeseen issue types.
+* Jobs get a reference number; an escalation option for stalled jobs was requested but does not exist yet.
+* Proposed flow: new job emails admin (or ACOM Global), admin accepts, assigns to maintenance team, then signs off on completion.
+
+##### Permissions and Workbook
+
+* Deputies need a separate workbook login so the whole placement cannot access it; each will see QA, workbook and maintenance tabs.
+* Users are not able to assign support or lead managers to actions; only themselves appear in the dropdown, which needs a new permission.
+* House leads report to Zuleika, the registered manager; the org chart in the system needs editing.
+* Recurring tasks (e.g. monthly rota) will link to the QA dashboard so sign-offs register there; irrelevant finance tasks in Renee's workbook will be signed off.
+
+##### Next Steps
+
+* (Joel) Crop or remove front-door photos and show house names only, without full addresses
+* (Joel) Remove handbooks and add "Handbooks available on request"
+* (Joel) Change children's home page to a coming soon message
+* (Joel) Route feedback and complaints form to HR
+* (Joel) Add placement vacancies with a last updated date and job roles to careers page
+* (Joel) Send job descriptions and application form for the careers page
+* (Joel) Add file attachments and admin email notification to maintenance logging
+* (Joel) Add permission so users can assign support and lead managers to actions
+* (Joel) Set up deputy logins and permissions for QA, workbook and maintenance
+* (Joel) Write a step-by-step guide for deputies on logging in and completing reports
+* (Joel) Email meeting notes and changes within the hour
+* (Joel) Work through QA report questions with Renee next week, then meet Friday aiming to go live Monday
+
+##### Decisions Made
+
+* QA reporting starts as a single monthly report, adjusted later if kinks appear
+* Zuleika, not Renee, approves deputies' monthly reports; Renee reviews only flagged items
+* Deputies get full access initially, with access trimmed back later
+* Recurrences section stays in the QA dashboard for now
 
 ### Septiembre 2026 · inicio de la web
 

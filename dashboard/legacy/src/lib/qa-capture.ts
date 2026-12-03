@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MaintenanceEscalation } from "./maintenance-follow-up";
 
 export const riskCategories = ["Self-harm", "Missing / absence", "Violence", "Exploitation / abuse", "Medication", "Health / wellbeing", "Independence / self-care", "Other"];
 export const incidentCategories = ["Missing / absence", "Assault", "Property damage", "Self-harm", "Overdose", "Verbal abuse", "Medication", "Fall / injury", "Other"];
@@ -30,7 +31,7 @@ export const caseSchema = z.object({ id: z.guid(), version: z.number().int().non
   title: text.max(240), status: text, is_draft: z.boolean(), schema_version: z.literal(2), data: caseDataSchema,
   actions: z.array(actionSchema).max(100), reviews: z.array(reviewSchema).max(100),
 });
-export type CaseRecord = z.infer<typeof caseSchema> & { reference?: string; created_at?: string; history?: { id: string; changed_at: string; from_status: string | null; to_status: string; version: number }[] };
+export type CaseRecord = z.infer<typeof caseSchema> & { escalations?: MaintenanceEscalation[]; reference?: string; created_at?: string; history?: { id: string; changed_at: string; from_status: string | null; to_status: string; version: number }[] };
 export function londonToday(now = new Date()) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(now); }
 export function londonLocal(instant: string) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(instant));

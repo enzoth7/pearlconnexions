@@ -11,7 +11,7 @@ import { supportItems } from '@/lib/support-items';
 export const metadata: Metadata = {
   title: 'Our Services',
   description:
-    'Homes and personalised support for people who need stability and a clear pathway towards independence: supported living, supported accommodation and a planned children’s home.',
+    'Homes and personalised support for people who need stability and a clear pathway towards independence: supported living, supported accommodation and a children’s home coming soon.',
 };
 
 const services = [
@@ -28,15 +28,15 @@ const services = [
     title: 'Supported Accommodation',
     image: '/images/home/card-supported-accommodation-unpacking.webp',
     alt: 'Young man unpacking boxes in his new room',
-    text: 'A supported step towards independence for young people, at Victoria Road. Provided through GNK Care Services. Not a current placement offer.',
-    link: 'Read the information',
+    text: 'A supported step towards independence for young people aged 16–17, at Hematite House.',
+    link: 'Explore supported accommodation',
   },
   {
     href: '/childrens-home',
     title: 'Children’s Home',
     image: '/images/home/card-childrens-home-brick-house.webp',
     alt: 'Red brick family house with a hedge and lawn',
-    text: 'Planned by Pearl Connexions, with opening subject to Ofsted registration. Not a current placement offer.',
+    text: 'Coming soon. Planned by Pearl Connexions, with opening subject to Ofsted registration.',
     link: 'See our plans',
   },
 ];

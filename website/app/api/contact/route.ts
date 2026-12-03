@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { saveWebsiteMessage } from '@/lib/website-messages';
 
 type ContactPayload = {
   name?: unknown;
@@ -8,6 +9,7 @@ type ContactPayload = {
   phone?: unknown;
   service?: unknown;
   area?: unknown;
+  trap?: unknown;
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +25,9 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  // Hidden field people never see: automated senders fill it in.
+  if (payload.trap) return NextResponse.json({ ok: true });
 
   const name = typeof payload.name === 'string' ? payload.name.trim() : '';
   const email = typeof payload.email === 'string' ? payload.email.trim() : '';
@@ -54,13 +59,12 @@ export async function POST(request: Request) {
     );
   }
 
-  // Resend will be connected here later. Keep the validated payload shape
-  // stable so the UI will not need to change when delivery is enabled.
-  return NextResponse.json(
-    {
-      ok: false,
-      code: 'EMAIL_PROVIDER_NOT_CONFIGURED',
-    },
-    { status: 503 },
-  );
+  // Kept in the dashboard (Messages). An email notice can be added here once
+  // Pearl has a sending domain; the message must never depend on that email.
+  const saved = await saveWebsiteMessage({
+    kind: 'enquiry', name, email, phone, service, area, message: description,
+  });
+  return saved
+    ? NextResponse.json({ ok: true })
+    : NextResponse.json({ ok: false, code: 'NOT_SAVED' }, { status: 503 });
 }

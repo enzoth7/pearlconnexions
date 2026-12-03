@@ -11,17 +11,18 @@ import {
 import { PageHeader } from "@/components/app-shell";
 import { RecurrenceBadge, StatusBadge } from "@/workbook/components/status-badge";
 import { RecurringHistory } from "@/workbook/components/recurring-history";
-import { getActionById, getActions, getManagers, getWorkstreams, requireAuth } from "@/workbook/lib/data";
+import { getActionById, getActions, getManagers, getSupportChoices, getWorkstreams, requireAuth } from "@/workbook/lib/data";
 import { formatDate } from "@/workbook/lib/utils";
 
 export default async function ActionDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [auth, action, managers, workstreams, allActions] = await Promise.all([
+  const [auth, action, managers, workstreams, allActions, supportOptions] = await Promise.all([
     requireAuth(),
     getActionById(id),
     getManagers(),
     getWorkstreams(),
     getActions(),
+    getSupportChoices(),
   ]);
 
   if (!action) notFound();
@@ -64,7 +65,7 @@ export default async function ActionDetail({ params }: { params: Promise<{ id: s
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,.65fr)]">
         <div className="space-y-5">
-          <ActionForm action={action} workstreams={workstreams} managers={managers} readOnly={readOnly} canReassign={canReassign} canSignOff={canSignOff} />
+          <ActionForm action={action} workstreams={workstreams} managers={managers} readOnly={readOnly} canReassign={canReassign} canSignOff={canSignOff} supportOptions={supportOptions} />
           <UpdateForm actionId={action.id} readOnly={readOnly} />
         </div>
 

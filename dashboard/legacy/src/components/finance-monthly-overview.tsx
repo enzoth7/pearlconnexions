@@ -118,7 +118,7 @@ export function FinanceMonthlyOverview() {
           {summary.alerts.length ? <ul className="divide-y divide-slate-200">{summary.alerts.map(alert => <li key={alert.label}><Link href={alert.href} className="block px-5 py-3 hover:bg-slate-50">
             <strong className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${alertTone[alert.tone]}`}>{alert.label}</strong>
             <small className="mt-1 block text-sm text-slate-700">{alert.detail}</small>
-          </Link></li>)}</ul> : <div className="px-5 py-6 text-sm text-slate-600">{loading ? "Loading…" : "Nothing needs attention this month."}</div>}
+          </Link></li>)}</ul> : <div className="px-5 py-6 text-sm text-slate-600">{loading ? "Loading…" : summary.future ? `${monthLabel(month)} has not started yet. Alerts appear once the month begins.` : "Nothing needs attention this month."}</div>}
         </section>
 
         <section aria-label="Monthly budget" className="rounded-2xl border border-slate-200 bg-white p-5">

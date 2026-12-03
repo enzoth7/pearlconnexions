@@ -23,6 +23,7 @@ describe("direct person entry", () => {
     const insert = mockPeople([]);
     const record = emptyCase("risks", homeId);
     record.is_draft = false;
+    record.occurred_on = "2026-11-03";
     record.title = "Individual absence risk";
     Object.assign(record.data, { person_name: "Example One", description: "Missing from home", category: "Missing / absence", priority: "Moderate", initial_level: "High", evaluator: "Manager", controls: "Agreed plan", owner: "Manager", due_on: "2026-11-10" });
     expect((await saveCase(record)).ok).toBe(true);

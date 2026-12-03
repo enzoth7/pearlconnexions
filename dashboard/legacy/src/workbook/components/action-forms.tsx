@@ -22,6 +22,7 @@ import {
   type UpdateRecord,
   type Workstream,
 } from "@/workbook/lib/utils";
+import { SupportManagerSelect, type SupportOption } from "@/workbook/components/support-manager-select";
 import { ManagerMultiSelect } from "@/workbook/components/manager-multi-select";
 
 const initial: FormState = {};
@@ -29,14 +30,14 @@ const initial: FormState = {};
 function Result({ state }: { state: FormState }) {
   if (!state.message) return null;
   return (
-    <p
+    <div
       aria-live="polite"
       className={`rounded-lg p-3 text-sm font-semibold ${
         state.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
       }`}
     >
       {state.message}
-    </p>
+    </div>
   );
 }
 
@@ -47,12 +48,14 @@ export function ActionForm({
   readOnly = false,
   canReassign = true,
   canSignOff = true,
+  supportOptions = [],
 }: {
   action: ActionRecord;
   workstreams: Workstream[];
   managers?: Manager[];
   readOnly?: boolean;
   canReassign?: boolean;
+  supportOptions?: SupportOption[];
   canSignOff?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(updateAction, initial);
@@ -65,9 +68,9 @@ export function ActionForm({
       <section className="card p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">Action details</h2>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
+          <small className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
             View only
-          </span>
+          </small>
         </div>
         <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -164,34 +167,19 @@ export function ActionForm({
                 id="action-owners"
               />
 
-              <div>
-                <label className="label" htmlFor="action-support">
-                  Support Manager
-                </label>
-                <select
-                  className="field"
-                  id="action-support"
-                  name="support_manager_id"
-                  defaultValue={currentSupport?.manager.id || ""}
-                >
-                  <option value="">None</option>
-                  {managers.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SupportManagerSelect id="action-support" options={supportOptions} current={currentSupport?.manager} />
             </>
           )}
           {managers && managers.length > 0 && !canReassign && (
-            <div className="sm:col-span-2">
-              <p className="label">Ownership &amp; support</p>
-              <p className="text-sm text-slate-600">
-                {currentOwners.map((item) => item.manager.name).join(", ") || "Unassigned"}
-                {currentSupport ? ` · Support: ${currentSupport.manager.name}` : ""}
-              </p>
-            </div>
+            <>
+              <div>
+                <strong className="label">Lead managers</strong>
+                <div className="text-sm text-slate-600">{currentOwners.map((item) => item.manager.name).join(", ") || "Unassigned"}</div>
+              </div>
+              {supportOptions.length > 0
+                ? <SupportManagerSelect id="action-support" options={supportOptions} current={currentSupport?.manager} />
+                : currentSupport && <div className="text-sm text-slate-600">Support: {currentSupport.manager.name}</div>}
+            </>
           )}
           <div>
             <label className="label" htmlFor="base_status">
@@ -263,9 +251,9 @@ export function UpdateForm({ actionId, readOnly = false }: { actionId: string; r
     <form action={formAction} className="card p-5">
       <input type="hidden" name="action_id" value={actionId} />
       <h2 className="text-lg font-bold">Add review entry</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <div className="mt-1 text-sm text-slate-500">
         Record the current position. Leave fields blank when they do not apply.
-      </p>
+      </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="review_date">
@@ -368,7 +356,7 @@ export function ParticipantsManager({
         ))}
 
         {!action.participants.length && !isAdding && (
-          <p className="text-sm text-slate-500">No participants assigned to this action.</p>
+          <div className="text-sm text-slate-500">No participants assigned to this action.</div>
         )}
 
         {isAdding && (
@@ -488,15 +476,15 @@ function ParticipantItem({
     <div className="group rounded-lg border border-slate-100 p-3 hover:border-slate-200 transition-colors">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-semibold text-slate-900">{participant.manager.name}</p>
+          <div className="font-semibold text-slate-900">{participant.manager.name}</div>
           {participant.manager.role_title && (
-            <p className="text-xs text-slate-500">{participant.manager.role_title}</p>
+            <div className="text-xs text-slate-500">{participant.manager.role_title}</div>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
+          <small className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
             {participant.responsibility_type}
-          </span>
+          </small>
           {!readOnly && (
             <>
               <button
@@ -529,9 +517,9 @@ function ParticipantItem({
           )}
         </div>
       </div>
-      <p className="mt-1.5 text-sm leading-6 text-slate-600">
+      <div className="mt-1.5 text-sm leading-6 text-slate-600">
         {participant.responsibility_text}
-      </p>
+      </div>
     </div>
   );
 }
@@ -659,7 +647,7 @@ export function ReviewHistoryList({
     return (
       <section className="mt-5 card p-5">
         <h2 className="text-lg font-bold">Review history</h2>
-        <p className="mt-4 text-sm text-slate-500">No review entries yet.</p>
+        <div className="mt-4 text-sm text-slate-500">No review entries yet.</div>
       </section>
     );
   }
@@ -799,11 +787,11 @@ function ReviewItem({
     <article className="border-l-2 border-[#0097B2] pl-4 py-1">
       <div className="flex items-center justify-between gap-2">
         {!readOnly && <div className="flex items-center gap-2">
-          <p className="text-sm font-bold text-slate-900">{formatDate(update.review_date)}</p>
+          <div className="text-sm font-bold text-slate-900">{formatDate(update.review_date)}</div>
           {update.next_review_at && (
-            <span className="text-xs text-slate-500">
+            <small className="text-xs text-slate-500">
               (Next: {formatDate(update.next_review_at)})
-            </span>
+            </small>
           )}
         </div>}
         <div className="flex items-center gap-2">
@@ -814,7 +802,7 @@ function ReviewItem({
           >
             <Edit2 size={12} /> Edit
           </button>
-          <span className="text-slate-300">|</span>
+          <small className="text-slate-300">|</small>
           <form
             action={deleteReview}
             onSubmit={(e) => {
@@ -835,36 +823,36 @@ function ReviewItem({
         </div>
       </div>
 
-      {update.comments && <p className="mt-2 text-sm leading-6 text-slate-800">{update.comments}</p>}
+      {update.comments && <div className="mt-2 text-sm leading-6 text-slate-800">{update.comments}</div>}
       {update.barriers && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Barriers:</strong> {update.barriers}
-        </p>
+        </div>
       )}
       {update.outcome && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Outcome:</strong> {update.outcome}
-        </p>
+        </div>
       )}
       {update.evidence && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Evidence:</strong> {update.evidence}
-        </p>
+        </div>
       )}
       {update.lessons_learned && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Lessons learned:</strong> {update.lessons_learned}
-        </p>
+        </div>
       )}
       {update.follow_up && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Follow up:</strong> {update.follow_up}
-        </p>
+        </div>
       )}
       {update.directors_comments && (
-        <p className="mt-2 text-sm leading-6 text-slate-800">
+        <div className="mt-2 text-sm leading-6 text-slate-800">
           <strong>Director&apos;s comments:</strong> {update.directors_comments}
-        </p>
+        </div>
       )}
     </article>
   );
@@ -900,7 +888,7 @@ export function SignOffCard({
     return (
       <section className="card p-5">
         <h2 className="font-bold text-slate-900">Sign-off</h2>
-        <p className="mt-4 text-sm text-slate-500">This action has not been signed off yet.</p>
+        <div className="mt-4 text-sm text-slate-500">This action has not been signed off yet.</div>
       </section>
     );
   }
@@ -922,32 +910,32 @@ export function SignOffCard({
 
       {signed && !isEditing ? (
         <div className="mt-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800 border border-emerald-200">
-          <p className="flex items-center gap-2 font-bold text-emerald-900">
+          <div className="flex items-center gap-2 font-bold text-emerald-900">
             <CheckCircle2 size={18} className="text-emerald-600" /> Signed off
-          </p>
+          </div>
           <div className="mt-2 space-y-1 text-xs text-emerald-950">
-            <p>
-              <span className="font-semibold text-emerald-900">Signed off by:</span>{" "}
+            <div>
+              <strong className="font-semibold text-emerald-900">Signed off by:</strong>{" "}
               {signer}
-            </p>
-            <p>
-              <span className="font-semibold text-emerald-900">Date signed:</span>{" "}
+            </div>
+            <div>
+              <strong className="font-semibold text-emerald-900">Date signed:</strong>{" "}
               {formatDate(signDate)}
-            </p>
+            </div>
             {action.completed_at && (
-              <p>
-                <span className="font-semibold text-emerald-900">Date completed:</span>{" "}
+              <div>
+                <strong className="font-semibold text-emerald-900">Date completed:</strong>{" "}
                 {formatDate(action.completed_at)}
-              </p>
+              </div>
             )}
           </div>
-          <p className="mt-3 text-xs text-emerald-700">
+          <div className="mt-3 text-xs text-emerald-700">
             This action is listed in{" "}
             <Link href="/workbook/archive" className="font-bold underline hover:text-emerald-900">
               Completed Actions
             </Link>
             .
-          </p>
+          </div>
         </div>
       ) : (
         <form action={formAction} className="mt-4 space-y-4">
@@ -985,9 +973,9 @@ export function SignOffCard({
             />
           </div>
 
-          <p className="text-xs leading-5 text-slate-500">
+          <div className="text-xs leading-5 text-slate-500">
             Signing off marks this action complete and moves it to the archive.
-          </p>
+          </div>
 
           <Result state={state} />
 
