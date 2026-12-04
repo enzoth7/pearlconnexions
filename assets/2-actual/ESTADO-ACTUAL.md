@@ -8,7 +8,7 @@ Empezó en mayo de 2026 como un dashboard de QA en Excel pedido por Fiverr. Hoy 
 
 ## Próximo hito
 
-**Viernes 04/12/2026** (reunión con Joel), con la meta de **salir en vivo el lunes 07/12**. El resumen no aclara si la salida es la web, el inicio de la prueba de QA o ambas; la web ya quedó aprobada para publicarse cuando se hagan los cambios de privacidad. Antes de esa reunión, Joel repasa con Renee las preguntas del reporte mensual de QA. Joel quedó en mandar por mail las notas y los cambios de la reunión del 27/11 ([notas](../4-historial/HISTORIAL.md#reunion-2026-11-27)).
+**La reunión del viernes 04/12 no se hizo**; falta reagendarla. La meta era **salir en vivo el lunes 07/12**. El resumen no aclara si la salida es la web, el inicio de la prueba de QA o ambas; la web ya quedó aprobada para publicarse cuando se hagan los cambios de privacidad. Antes de esa reunión, Joel repasa con Renee las preguntas del reporte mensual de QA. Joel quedó en mandar por mail las notas y los cambios de la reunión del 27/11 ([notas](../4-historial/HISTORIAL.md#reunion-2026-11-27)).
 
 Lo que se acordó el 27/11, repartido según quién lo hace (el resumen de la reunión pone todo a nombre de Joel):
 
