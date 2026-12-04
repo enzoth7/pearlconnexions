@@ -23,7 +23,7 @@ Lo que se acordó el 27/11, repartido según quién lo hace (el resumen de la re
 - ~~Permisos: nombrar support managers en las acciones.~~ **Hecho el 28/11**: permiso «Add support managers» (Workbook actions), apagado por defecto y lo da el director (activado el 29/11 para Zulaikha, Renee, Mike, Ruben, Shabana y Simmone); sirve para colegas con acceso al Workbook. Los lead managers se siguen cambiando con «Reassign actions», limitado al propio equipo. Quien tiene «Add actions» sin «Reassign actions» ya puede crear acciones propias (29/11, migración `20261129090000_creator_owns_new_action.sql`).
 - Logins y permisos de los deputies: QA, workbook y mantenimiento.
 - ~~Organigrama: los house leads reportan a Zulaikha.~~ **Hecho el 28/11**, solo en el dibujo (no cambia permisos ni reporting lines): las casas de Supported Living cuelgan de Zulaikha, que figura como Registered Manager. Hematite sigue bajo Supported Accommodation; confirmar con Joel.
-- Guía paso a paso para los deputies (login y reporte). El resumen se la asigna a Joel; confirmar quién la escribe.
+- Guía paso a paso para los deputies: **v1 hecha el 03/12** en Figma PC-WEBSITE, página «Manual» (6 páginas A4 en inglés: login, menú, mantenimiento, workbook y reporte mensual de QA). Hay que actualizar la parte de QA cuando Joel y Renee definan las preguntas, y confirmar con Joel los tiempos objetivo por prioridad que figuran en la guía.
 
 **Pearl:**
 
