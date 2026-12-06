@@ -41,7 +41,8 @@ Solo para Joel: Settings › Activity log, Delete actions, borrar mensajes y dar
 Enzo corrió `dashboard/scripts/activate-managers.mjs --apply`: **10 de 10 OK**. Todos ya tenían login, así que no se tocaron contraseñas; solo se sumaron accesos.
 
 - Listos: Zulaikha (QA en Garnet, Ruby, Sapphire, Onyx y Emerald), Renee (QA en las 6 casas), Simmone, Ruben (con Finance), Mike y los house managers de Hematite, Sapphire, Garnet, Onyx y Ruby (cada uno con su casa).
-- Hematite no quedó en las casas de Zulaikha porque en la base no figura como Supported Living. Revisar si es así o si falta corregir la casa.
+- Hematite no quedó entre las casas de Zulaikha, y está bien así: es Supported Accommodation (Caiden Forde), no Supported Living.
+- Richard Ayodele ya no figura en la lista de managers del dashboard. Ese pendiente está cerrado.
 - Sin tocar, a mano o con Joel:
   - Shabana Haroon (officeco@): no está en la propuesta.
   - Emerald / «TBH»: no tiene manager.

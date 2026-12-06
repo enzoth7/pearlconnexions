@@ -111,8 +111,8 @@ La visión que Joel planteó el 20/07 y que sigue guiando el trabajo es un **sis
 | Simmone Reid | HR Manager | Workbook de HR |
 | Zulaikha Halim | Registered Manager, Supported Living. Los house leads le reportan (27/11). | Workbook. Aprueba los reportes mensuales de QA de los deputies. |
 | Ruben Purmah | Finanzas (payroll, reembolsos, gastos) | Workbook. Respondió la encuesta. |
-| Richard Ayodele | Supported Accommodation | Workbook |
-| Joseph Maye | Mantenimiento (nombrado en Final Summary QA) | Confirmar categorías y permisos |
+| Richard Ayodele | Supported Accommodation (workbook desde el 17/09) | Ya no figura en el dashboard (05/12). Hoy Supported Accommodation = Hematite, con Caiden Forde. |
+| Joseph Maye | Mantenimiento (nombrado en Final Summary QA y en la cadena de mando de agosto) | No está cargado en el dashboard ni en el organigrama. Confirmar con Joel si sigue y con qué mail. |
 
 Organigrama de referencia (de mayo, puede estar desactualizado): [business-structure.png](../3-documentos-pearl/organizacion/business-structure.png).
 
