@@ -1,6 +1,6 @@
 # Pearl Connexions Dashboard: knowledge base for managers and deputies
 
-Version 1 · 3 December 2026
+Version 1.1 · 5 December 2026
 
 This document explains how the Pearl Connexions dashboard works: what each area is for, who can do what, what the statuses mean and what to do in common situations. It is written to be loaded into NotebookLM together with the illustrated "Dashboard guide for deputies", so staff can ask questions in plain English.
 
@@ -293,7 +293,90 @@ Messages › Feedback and complaints, if you have access to that inbox.
 **A job applicant says they applied online. Where do I find them?**
 HR › Recruitment, with the status Applied.
 
-## 16. Glossary
+## 16. Screen by screen: what each button does
+
+### Everywhere
+
+- **Column headers** in tables open a small menu to filter by that column (for example by home, priority or status). An active filter appears as a chip above the table; remove it with its **×**.
+- **+** at the end of a row opens the full record in a wide dialog. A **✓** instead of **+** means the record is completed and opens read-only.
+- **Save draft** keeps your work without sending or registering it. Drafts are not counted in totals and nobody is notified.
+- Dialogs close with **Close** or the **×** in the corner. Closing without saving loses the changes.
+- If a new version of the dashboard was published while your page was open, the page reloads on its own once.
+
+### Workbook › Action register
+
+- **Search actions**: type part of an action to find it.
+- Filters above the table: **All managers**, **All priorities**, **All statuses (including completed)**, and the action type (**One-off actions**, **Recurring tasks** or **One-off and recurring**). **Active actions** hides the completed ones.
+- **Quick edit** (on each row): opens a side drawer to change the status (Not Started, In Progress, At Risk), priority, lead managers and deadline. **Save changes** keeps them. **Delete** only appears for people allowed to delete actions.
+- **View full action details**: opens the action page with its **Dates** (Added, Deadline, Extended, Next review, Completed), the review history and the sign-off.
+- **Create action**: opens the new action form. Choose **One-off action** or a monthly recurring task, then fill in the workstream, the required outcome, the lead manager, support managers, priority and deadline.
+- **Complete and sign off**: on the action page. For a recurring task this is what turns it Completed for that month.
+
+### Workbook › Calendar, Action review and Completed actions
+
+- **Calendar** shows every action and recurring task on its deadline. Use it to see what is due this week or month.
+- **Action review** holds the monthly review entries. **Add review entry** records progress for an action; **Edit review entry** corrects one.
+- **Completed actions** is the archive. Recurring tasks signed off late are marked as late, so the history shows them.
+
+### Quality & Governance › Incidents and Risk assessments
+
+- The add button at the top of the list opens a new record for your home. **Save draft** keeps it; saving it as registered makes it count.
+- **Add action** (inside a record) adds a follow-up action with an owner and a due date. **Save follow-up** saves it, and **Completed on** records when it was done.
+- **Add review** (risk assessments) records a review of the risk level.
+- **Add follow-up note** adds a note to the record's follow-up.
+- **State history** shows every change of status and when it happened.
+- Incidents have an **attachment** area for the incident report file. Save the incident first, then upload the file.
+
+### Quality & Governance › Reports and Reviews
+
+- **Reports** lists each home's monthly report with its status. **Open** goes into a report.
+- Inside a report: **Form progress** shows how much is filled in. **Save draft** keeps it; **Submit report** sends it for review.
+- **Reviews** is for the approver. **Approve report** records who approved it and locks the report. **Reopen with reason** sends it back: the house lead can edit it again and sees the reason at the top.
+
+### Maintenance
+
+- **Overview** cards (Open issues, Overdue, Escalated, High / urgent, Completed this month) open the list already filtered.
+- **Add issue** opens the issue form. **Before photos** lets you pick photos before saving; they upload when you choose **Register issue** or **Save draft**.
+- Inside a saved issue: **Photos** lets you add more, including after photos. The maintenance lead and the director can remove anyone's photos; others can remove only their own.
+- The **status** menu on each row (Reported, In progress, Awaiting external, Completed) can only be changed by the maintenance lead or the director. Choosing Completed asks for the **Completion date** and **Resolution**.
+- **Escalate issue** › write why it is stuck › **Send escalation**. The issue shows **Escalated** until the maintenance lead or director chooses **Resolve escalation** and **Save resolution**.
+- **Checks** lists safety checks and certificates with their due dates.
+
+### Homes
+
+- **Homes** lists the homes with service, beds, street and area, managers and website status. **Open** goes to a home's page.
+- On a home's page, the sections on the left are **Details**, **Website page**, **What it offers**, **Photos** and **Vacancies**.
+- **Save details** saves the internal details. **Assigned managers** chooses who manages the home (only people with a login appear).
+- **Save website page** publishes the changes to the website. **View on the website** opens the public page. **Published on the website** and **Active home** switch the home on or off.
+- **Save vacancies** updates the vacancy line on the website.
+- **Photos are managed by the director.**
+
+### HR › Recruitment and Vacancies
+
+- **Recruitment** shows candidates by stage. **Add candidate** creates one by hand; online applications from the website arrive on their own as **Applied**. **Edit candidate** › **Save candidate** updates the stage, interview date and notes.
+- **Vacancies** holds the job roles for the website. **Add role** › fill in **Role title**, **Hours and contract**, **Salary**, **Location**, **Closing date**, **Summary** and **Job description** (**Upload file**, PDF or Word) › tick **Show this role on the website** › **Save role**. **Order on the website** sets the order. **Delete role** removes it.
+
+### Messages
+
+- Each message shows its **Details**, the **Message** and **Internal notes**. Change the status (New, In progress, Closed), add notes and **Save**.
+- **Delete** only appears for the director and asks for confirmation, because it cannot be undone.
+
+## 17. For people who manage users (Settings)
+
+Only the director, and managers given **Add and manage employees** or **Manage employee logins**, see these screens.
+
+- **Settings › Users & permissions** lists everyone. **No login yet** means the person cannot sign in.
+- **Activate login**: enter the **Login email**, a temporary **New password** and **Confirm password**, then save. The person becomes **Login active**. Give the password privately and separately from the email address.
+- **Change password** (same place) sets a new password for someone who is locked out. Leave the password fields blank to keep the current one.
+- **Reports to** sets who the person reports to. It drives the organisation chart and who can reassign their actions.
+- **Permissions › Visible tabs & sections**: tick each area and then the sections inside it. An area with no sections ticked shows nothing.
+- **Manage maintenance across all homes**: makes someone the maintenance lead (only with Maintenance › Issues ticked).
+- **Workbook actions**: Add, Edit, Reassign, Add support managers, Sign off, Delete.
+- **Quality and Governance Home Access**: which homes the person sees in QA.
+- **View sign-ins and recorded changes**: gives access to the Activity log.
+- Finance can only be given by the director.
+
+## 18. Glossary
 
 | Term | Meaning |
 | --- | --- |
