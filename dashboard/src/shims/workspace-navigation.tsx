@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpen, ChevronDown, ChevronRight, ClipboardCheck, House, Inbox, Landmark, Link2, LogOut, Network, Settings, UserRound, UsersRound, Wrench, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronRight, ClipboardCheck, House, Inbox, KeyRound, Landmark, Link2, LogOut, Network, Settings, UserRound, UsersRound, Wrench, type LucideIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { AccessContext } from "@/lib/auth";
 import { canOpenSection, workspaceSectionGroups } from "@/lib/workspace-sections";
@@ -135,6 +135,9 @@ export function WorkspaceNavigation({ name, qaRole, workbookRole, finance, hr, i
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={8} className="min-w-52 border border-slate-200 bg-white p-1.5 shadow-lg">
+            <DropdownMenuItem onSelect={() => navigate("/update-password")} className="min-h-10 gap-2.5 px-3">
+              <KeyRound size={16} aria-hidden="true" />Change password
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void leaveAccount(true)} className="min-h-10 gap-2.5 px-3">
               <UserRound size={16} aria-hidden="true" />Switch account
             </DropdownMenuItem>
