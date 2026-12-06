@@ -24,3 +24,7 @@ pnpm build
 ```
 
 These checks do not change production or apply database migrations. On Vercel, `/api/private` runs as a server function with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and server-only `SUPABASE_SECRET_KEY` configured in the project environment. Its browser caller sends the signed-in user's access token; the function checks the user and their permissions before using the secret key.
+
+## MCP connection (ChatGPT)
+
+`/mcp` is a remote MCP server (Streamable HTTP, stateless) for the director's AI assistant. Code: `server/mcp.mjs` (HTTP, sign-in) and `server/mcp-tools.mjs` (tools); on Vercel they run as `api/mcp.js` and `api/oauth-protected-resource.js` through the rewrites in `vercel.json`. Sign-in uses Supabase Auth's OAuth 2.1 server (enable it in Supabase with authorization path `/oauth/consent` and dynamic client registration); the consent screen is the `/oauth/consent` route. The server checks the bearer token with Supabase and then queries as that person, so row level security, finance access and the activity log apply. Only the director role can connect. Locally the same routes are served on `127.0.0.1:3003` and proxied by Vite. Notes and the steps for Joel: `assets/2-actual/dashboard/mcp-chatgpt.md`.

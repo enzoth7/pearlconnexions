@@ -19,6 +19,15 @@
         "dashboard/server/start.mjs"
       ],
       "port": 3000
+    },
+    {
+      "name": "dashboard-3010",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.PEARL_DASHBOARD_PORT='3010';import(require('node:url').pathToFileURL('dashboard/server/start.mjs').href)"
+      ],
+      "port": 3010
     }
   ]
 }

@@ -12,6 +12,8 @@ Fuentes: Gmail de enzothome1 (hilos «quality assurance dashboard», «Web tools
 
 ## Diciembre 2026
 
+- **06/12. [Decisión]** Enzo pide un MCP del dashboard para que Joel lo consulte desde su ChatGPT: que lea todo y edite lo más importante. Aclara que **no se cotiza aparte**: ya se lo había dicho a Joel por llamada. Hecho en código ese día (sin commit): servidor en `/mcp`, login OAuth con Supabase y pantalla de permiso `/oauth/consent`, solo para el director ([detalle](../2-actual/dashboard/mcp-chatgpt.md)).
+
 - **04/12.** La reunión del viernes con Joel no se hizo. Quedan sin respuesta las preguntas de salida (dominio, deputies, preguntas del reporte de QA) y la salida del lunes 07/12 queda en duda. Enzo revisa qué falta en el dashboard: la mayoría de los managers no tienen login activado.
 
 - **03/12.** Antes de la reunión del viernes, Enzo pide publicar: se suben a main la web y el dashboard con todo lo hecho del 27 al 29/11 (commit `a0bc1c2`). Hasta el 03/12 no llegó el mail de Joel con las notas del 27/11.

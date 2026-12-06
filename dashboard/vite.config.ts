@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
 const root = path.resolve(__dirname, "legacy/src");
+// Server routes that run in server/index.mjs locally and as Vercel functions in production.
+const localServer = Object.fromEntries(["/api/private", "/api/mcp", "/mcp", "/.well-known/oauth-protected-resource"].map(route => [route, { target: "http://127.0.0.1:3003", xfwd: true }]));
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   define: { "process.env.NODE_ENV": JSON.stringify(mode === "production" ? "production" : "development") },
@@ -35,6 +37,6 @@ export default defineConfig(({ mode }) => ({
     { find: /^@\/app\/config\/houses\/actions$/, replacement: path.resolve(__dirname, "src/shims/houses-actions.ts") },
     { find: /^@\/(.*)$/, replacement: `${root}/$1` },
   ], dedupe: ["react", "react-dom"] },
-  server: { fs: { allow: [".."] }, proxy: { "/api/private": "http://127.0.0.1:3003" } },
-  preview: { proxy: { "/api/private": "http://127.0.0.1:3003" } },
+  server: { fs: { allow: [".."] }, proxy: localServer },
+  preview: { proxy: localServer },
 }));

@@ -72,6 +72,8 @@ export const routes: Record<string, Route> = {
   "/forgot-password": { ownShell: true, load: () => fromPage(import("../legacy/src/app/forgot-password/page")) },
   "/update-password": { ownShell: true, load: () => fromPage(import("../legacy/src/app/update-password/page")) },
   "/access-pending": { ownShell: true, load: () => fromPage(import("../legacy/src/app/access-pending/page")) },
+  // Consent screen of the OAuth server (Supabase Auth) used by the dashboard MCP.
+  "/oauth/consent": { ownShell: true, load: p => fromPage(import("../legacy/src/app/oauth/consent/page"), { searchParams: Promise.resolve(query(p)) }) },
 };
 
 export function matchRoute(pathname: string): { route: Route; id?: string } | null {
