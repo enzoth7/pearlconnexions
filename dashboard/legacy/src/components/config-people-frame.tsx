@@ -16,6 +16,20 @@ function ConfigTabs({ view, selectedKey = "" }: { view: "users" | "permissions";
   </nav>;
 }
 
+// House and deputy managers are listed first, under their own heading; everyone else follows.
+export function isHouseLevel(person: ConfigPerson) {
+  const title = person.manager?.role_title ?? "";
+  return /\b(house|deputy)\b/i.test(title) || Boolean(person.user?.qaMemberId && !person.manager);
+}
+
+export function peopleGroups(people: ConfigPerson[]) {
+  const groups = [
+    { id: "house", title: "Deputy & house managers", people: people.filter(isHouseLevel) },
+    { id: "team", title: "Management team", people: people.filter(person => !isHouseLevel(person)) },
+  ];
+  return groups.filter(group => group.people.length > 0);
+}
+
 export function ConfigPeopleFrame({ people, selectedKey, view, canAddUser = true, children }: {
   people: ConfigPerson[];
   selectedKey: string;
@@ -31,13 +45,18 @@ export function ConfigPeopleFrame({ people, selectedKey, view, canAddUser = true
     <ConfigTabs view={view} selectedKey={selectedKey} />
     <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(12rem,15.5rem)_minmax(0,1fr)]">
       <aside className="min-w-0 lg:border-r lg:border-slate-200 lg:pr-5">
-        <nav aria-label="People" className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
-          {people.map(person => <Link key={person.key} href={`/config/${view}?user=${encodeURIComponent(person.key)}`}
-            aria-current={selectedKey === person.key ? "true" : undefined}
-            className={`min-w-40 shrink-0 rounded-xl px-4 py-3 text-left transition-colors lg:min-w-0 lg:shrink ${selectedKey === person.key ? "bg-[#e1eee9] text-[#164f48]" : "bg-white text-slate-700 hover:bg-slate-100"}`}>
-            <strong className="block truncate text-sm">{person.name}</strong>
-            <span className="mt-1 block truncate text-xs opacity-75">{person.email || (person.manager ? "No login" : person.role)}</span>
-          </Link>)}
+        <nav aria-label="People" className="space-y-5">
+          {peopleGroups(people).map(group => <section key={group.title} aria-labelledby={`people-${group.id}`}>
+            <h2 id={`people-${group.id}`} className="mb-2 px-1 text-sm font-semibold text-[#102c39]">{group.title}</h2>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              {group.people.map(person => <Link key={person.key} href={`/config/${view}?user=${encodeURIComponent(person.key)}`}
+                aria-current={selectedKey === person.key ? "true" : undefined}
+                className={`min-w-0 rounded-xl px-4 py-3 text-left transition-colors ${selectedKey === person.key ? "bg-[#e1eee9] text-[#164f48]" : "bg-white text-slate-700 hover:bg-slate-100"}`}>
+                <strong className="block truncate text-sm">{person.name}</strong>
+                <small className="mt-1 block truncate text-xs opacity-75">{person.email || (person.manager ? "No login" : person.role)}</small>
+              </Link>)}
+            </div>
+          </section>)}
         </nav>
         {view === "users" && canAddUser && <Link href="/config/users?user=new" aria-current={selectedKey === "new" ? "true" : undefined}
           className={`mt-3 flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-colors ${selectedKey === "new" ? "bg-teal-800 text-white" : "border border-teal-700 bg-white text-teal-800 hover:bg-teal-50"}`}>
