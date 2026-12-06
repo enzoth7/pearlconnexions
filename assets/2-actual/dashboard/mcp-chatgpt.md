@@ -34,15 +34,11 @@ ChatGPT pide confirmación antes de cada cambio, y las instrucciones del servido
 
 **Nunca sale:** los datos bancarios de Pearl (`account_number`, `sort_code`). Se filtran incluso dentro del activity log. Tampoco se puede borrar nada desde el MCP.
 
-## Para activarlo (pendiente)
+## Activación (hecha el 06/12)
 
-📋 **HACELO VOS (1 min), en Supabase** (proyecto pearlconnexions, cuenta de Pearl):
-1. Authentication › **OAuth Server** › activar.
-2. **Authorization path:** `/oauth/consent`.
-3. Activar **Dynamic client registration** (ChatGPT se registra solo).
-4. Authentication › URL Configuration: confirmar que el **Site URL** sea `https://dashboardpc.vercel.app`.
+Enzo activó en Supabase (proyecto pearlconnexions): Authentication › OAuth Server encendido, Authorization path `/oauth/consent` y Dynamic client registration. El Site URL es `https://dashboardpc.vercel.app`. El dashboard está publicado con el MCP (commit `51d0859`). No hace falta ninguna variable nueva en Vercel; si algún día se usa un dominio propio, se carga `PEARL_MCP_PUBLIC_URL`.
 
-El dashboard ya está publicado con el MCP (06/12, commit `51d0859`). No hace falta ninguna variable nueva en Vercel; si algún día se usa un dominio propio, se carga `PEARL_MCP_PUBLIC_URL`.
+Para revisar los clientes que se registraron (ChatGPT y otros): Supabase › Authentication › OAuth Server › Clients. Se puede revocar uno desde ahí.
 
 ## Pasos para Joel (en inglés, para el mail)
 
@@ -61,4 +57,6 @@ El dashboard ya está publicado con el MCP (06/12, commit `51d0859`). No hace fa
 - Contra la base real, en modo solo lectura: las herramientas de lectura responden bien (35 acciones abiertas, 6 trabajos de mantenimiento, 57 tablas) y no se filtran datos bancarios.
 - En local: `/mcp` sin token o con token inválido responde 401 con la cabecera OAuth correcta, y la API privada sigue protegida.
 - En producción (06/12): la metadata OAuth responde con `https://dashboardpc.vercel.app/mcp`, `/mcp` sin token devuelve 401 con la cabecera correcta, la pantalla `/oauth/consent` carga, y el login y la API privada siguen funcionando.
-- **No probado todavía:** el login real con ChatGPT (falta activar el OAuth Server de Supabase) y las ediciones contra la base real. Se prueban con la primera conexión, o antes con transacciones revertidas si se reconecta el conector de Supabase a la cuenta de Pearl.
+- Ediciones (06/12): las 10 operaciones se corrieron como Joel en una transacción revertida y todas funcionaron. El activity log registró cada cambio y la base quedó intacta.
+- OAuth en producción (06/12): el registro dinámico responde 201 y la autorización con PKCE redirige a `https://dashboardpc.vercel.app/oauth/consent`. El cliente de prueba se borró.
+- **No probado todavía:** la conexión real desde ChatGPT con la cuenta de Joel.
