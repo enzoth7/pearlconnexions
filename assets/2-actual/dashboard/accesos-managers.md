@@ -36,6 +36,19 @@ Al principio, acceso completo a sus áreas (acordado el 27/11) y después se rec
 
 Solo para Joel: Settings › Activity log, Delete actions, borrar mensajes y dar Finance.
 
+## Aplicado el 05/12
+
+Enzo corrió `dashboard/scripts/activate-managers.mjs --apply`: **10 de 10 OK**. Todos ya tenían login, así que no se tocaron contraseñas; solo se sumaron accesos.
+
+- Listos: Zulaikha (QA en Garnet, Ruby, Sapphire, Onyx y Emerald), Renee (QA en las 6 casas), Simmone, Ruben (con Finance), Mike y los house managers de Hematite, Sapphire, Garnet, Onyx y Ruby (cada uno con su casa).
+- Hematite no quedó en las casas de Zulaikha porque en la base no figura como Supported Living. Revisar si es así o si falta corregir la casa.
+- Sin tocar, a mano o con Joel:
+  - Shabana Haroon (officeco@): no está en la propuesta.
+  - Emerald / «TBH»: no tiene manager.
+  - «Test User» (test@mail.com): borrar.
+  - Joseph Maye: no figura como manager. Hay que darlo de alta con su mail antes de darle Maintenance.
+  - Deputies: faltan nombres y mails.
+
 ## Después de activar
 
 - Mandar a cada uno su usuario, la contraseña temporal por otro canal y la guía para deputies.
